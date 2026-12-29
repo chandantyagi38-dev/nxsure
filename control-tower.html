@@ -900,6 +900,16 @@ body[data-sec="rnw"] #tf,body[data-sec="rnw"] .win,body[data-sec="ptr"] #tf,body
 @media (max-width:760px){.aig,.opl{grid-template-columns:1fr}}
 .card>.card-b.opf{padding-top:16px}.navdd{flex:none}
 @media (max-width:760px){.kpis.k4 .kpi:last-child{grid-column:auto}}
+/* ===== links between tickets, and the record page ===== */
+.golinks{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}a.btn{text-decoration:none;color:var(--ink);display:inline-flex;align-items:center}.btn.soft{background:var(--brand-soft);border-color:var(--brand);color:var(--brand-ink)}
+.pback{display:block;white-space:nowrap;margin:0 0 8px;font-size:12.5px}.p-h .x{z-index:1}
+.recg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}.recg .col{display:grid;gap:16px;align-content:start;min-width:0}.recg .card-h{align-items:center;flex-wrap:wrap}.recg .card-h .pill{margin-left:auto;white-space:normal;text-align:left}
+.recg .card-b>.rtab:first-child th{padding-top:0}.rtab{table-layout:fixed}.rtab tr>:first-child{width:27%}.rtab tr>:last-child{width:26%}.rtab.two tr>:last-child{width:73%}.rtab td{vertical-align:top;overflow-wrap:anywhere}.rtab td:last-child{color:var(--ink2)}.tbl.rtab td b{font-weight:600;white-space:normal}.recg .dh{margin:16px 0 8px}.recg .cmp+.rtab{margin-top:10px}
+.rtab tr.flg td{background:var(--warn-soft,#fff7e6)}.rtab tr.flg .sub{color:var(--ink);font-weight:600}.sumr td{border-top:1px solid var(--line)}
+.recnow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.recnow span{flex:1 1 280px}.recst{margin-bottom:16px}.recst .card-b{padding-top:14px}a.trow{color:inherit;text-decoration:none}
+@media (max-width:1000px){.recg{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.tbl.rtab tr>*{width:auto}.rtab thead{display:none}.rtab,.rtab tbody,.rtab tr,.rtab td{display:block;width:auto}.rtab td{border:0;padding:1px 0}.rtab tr{padding:8px 0;border-top:1px solid var(--line)}.rtab tr.flg{background:var(--warn-soft,#fff7e6);padding:8px}.rtab td:first-child{color:var(--ink3);font-size:12px}.rtab td:last-child{font-size:12px}}
+.crumb .back{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1199,11 +1209,12 @@ const INCS = [
 // city, state and address come after the existing draws, so names and numbers do not change
 const CITY = [['Pune', 'Maharashtra', '4110'], ['Mumbai', 'Maharashtra', '4000'], ['Nashik', 'Maharashtra', '4220'], ['Nagpur', 'Maharashtra', '4400'], ['Bengaluru', 'Karnataka', '5600'], ['Mysuru', 'Karnataka', '5700'], ['New Delhi', 'Delhi', '1100'], ['Gurugram', 'Haryana', '1220'], ['Hyderabad', 'Telangana', '5000'], ['Chennai', 'Tamil Nadu', '6000'], ['Kochi', 'Kerala', '6820'], ['Kolkata', 'West Bengal', '7000'], ['Ahmedabad', 'Gujarat', '3800'], ['Jaipur', 'Rajasthan', '3020'], ['Lucknow', 'Uttar Pradesh', '2260']];
 const SOC = ['Green Park', 'Lake View', 'Shanti Nagar', 'Rose Valley', 'Silver Oak', 'Sai Residency', 'Palm Grove', 'Sunshine Towers', 'Gokul Dham', 'Royal Enclave'];
-const person = j => { const r = RNG(j * 7919 + 13); const o = { name: pick(r, FIRST) + ' ' + pick(r, LAST), mob: '98' + Math.floor(r() * 10) + 'XX XX' + pad(Math.floor(r() * 100)), reg: pick(r, RTO) + ' ' + String.fromCharCode(65 + Math.floor(r() * 26), 65 + Math.floor(r() * 26)) + ' ' + (1000 + Math.floor(r() * 9000)), prem: 0, src: '' }; const cy = pick(r, CITY); o.city = cy[0]; o.state = cy[1]; o.pin = cy[2] + pad(Math.floor(r() * 99)); o.addr = `${pick(r, ['Flat', 'House', 'B-', 'C-'])}${Math.floor(btw(r, 2, 980))}, ${pick(r, SOC)}, ${o.city} ${o.pin}`; o.email = o.name.split(' ')[0].toLowerCase().slice(0, 2) + '***@' + pick(r, ['gmail.com', 'yahoo.com', 'outlook.com']); return o; };
+const POVR = {}; // a duplicate lead and its first lead are the same customer
+const person = j => { if (POVR[j]) return POVR[j]; const r = RNG(j * 7919 + 13); const o = { name: pick(r, FIRST) + ' ' + pick(r, LAST), mob: '98' + Math.floor(r() * 10) + 'XX XX' + pad(Math.floor(r() * 100)), reg: pick(r, RTO) + ' ' + String.fromCharCode(65 + Math.floor(r() * 26), 65 + Math.floor(r() * 26)) + ' ' + (1000 + Math.floor(r() * 9000)), prem: 0, src: '' }; const cy = pick(r, CITY); o.city = cy[0]; o.state = cy[1]; o.pin = cy[2] + pad(Math.floor(r() * 99)); o.addr = `${pick(r, ['Flat ', 'House ', 'B-', 'C-'])}${Math.floor(btw(r, 2, 980))}, ${pick(r, SOC)}, ${o.city} ${o.pin}`; o.email = o.name.split(' ')[0].toLowerCase().slice(0, 2) + '***@' + pick(r, ['gmail.com', 'yahoo.com', 'outlook.com']); return o; };
 const jid = j => 'LD-' + (700000 + j);
 const pid = j => 'PR-' + (500000 + j);
 const jsrc = j => { const r = RNG(j * 31 + 7); return CK[JC[j]] === 'partner' ? pick(r, PK[JP[j]] === 'health' ? PHEALTH : PARTNERS) : (r() < .7 ? 'NxSure website' : 'NxSure app'); };
-const jprem = j => { const p = PROD[PK[JP[j]]]; const r = RNG(j * 17 + 3); return Math.round(btw(r, p.prem[0], p.prem[1]) / 10) * 10; };
+const jprem = j => jTotal(j);
 
 (function generate() {
   const r = RNG(20261125);
@@ -1722,20 +1733,21 @@ function rowPage() {
 const JTPL = { qq: 'Your quote is ready', prop: 'Complete your proposal', opt: 'Read your cover summary and answer the option form', otp: 'Give your consent with the OTP', auth: 'Give your consent with the OTP', kyc: 'Complete your KYC', pay: 'Pay to get your policy', rcpt: 'Payment received', iss: 'Your policy is on its way' };
 const JM = {};
 function openJ(j) {
-  const k = stuckAt(j) || { x: NS, cat: 'pass', since: PT[j * NS + NS - 1] }, p = person(j), si = Math.min(k.x, NS - 1), o = JM[j] = JM[j] || { manual: [], log: [] };
+  const k0 = stuckAt(j); if (k0 && k0.u) return openU(U.indexOf(k0.u)); if (k0 && k0.f) return openF(k0.f.i);
+  const k = k0 || { x: NS, cat: 'pass', since: PT[j * NS + NS - 1] }, p = person(j), si = Math.min(k.x, NS - 1), o = JM[j] = JM[j] || { manual: [], log: [] };
   const custSide = k.cat === 'pend' && WIN[ST[si].k];
   const msgs = custSide || k.cat === 'gone' ? mkComms(j * 31 + 7, k.since, null, JTPL[ST[si].k], isPartner(j), false).concat(o.manual).sort((a, b) => a.t - b.t) : [];
   const tl = []; for (let s = 0; s < NS; s++) { const t = PT[j * NS + s]; if (isNaN(t)) break; tl.push({ t, x: ST[s].n, c: 'ok' }); }
   if (k.cat === 'killed') tl.push({ t: k.since, x: 'Killed: the same customer bought through another source', c: 'bad' });
   o.log.forEach(l => tl.push({ t: l.t, x: l.txt, c: '', w: 'Ops' }));
   panel(`<div><h2>${esc(k.cat === 'pass' ? 'Policy issued' : catLabel(si, k.cat))}</h2><small>${jid(j)} · lead ${dt(JT[j])} · ${PROD[PK[JP[j]]].n}</small><div class="tags"><span class="pill ${CATCLS[k.cat] === 'sky' ? 'blue' : CATCLS[k.cat] || 'green'}">${k.cat === 'pend' ? 'Not done yet' : k.cat === 'gone' && ST[si].k === 'qq' ? 'No quote yet' : k.cat === 'gone' ? 'Did not continue' : k.cat === 'killed' ? 'Killed' : 'Done'}</span></div></div>`,
-    `<dl class="kv"><dt>Customer</dt><dd>${esc(p.name)} · ${p.mob}</dd><dt>Came from</dt><dd>${esc(jsrc(j))}</dd><dt>Seller on the policy</dt><dd>${esc(RULEFN.seller({ at: Date.now(), partner: CK[JC[j]] === 'partner' ? jsrc(j) : '' }).why)}</dd><dt>Last step</dt><dd>${si > 0 ? ST[si - 1].n + ' · ' + dt(k.since) : 'lead created · ' + dt(JT[j])}</dd><dt>Waiting</dt><dd>${dur(Date.now() - k.since)}${custSide ? ` · customer window ${dur(WIN[ST[si].k])}` : ''}</dd></dl>
+    `<dl class="kv"><dt>Customer</dt><dd>${esc(p.name)} · ${p.mob}</dd><dt>Came from</dt><dd>${esc(jsrc(j))}</dd><dt>Seller on the policy</dt><dd>${esc(RULEFN.seller({ at: Date.now(), partner: CK[JC[j]] === 'partner' ? jsrc(j) : '' }).why)}</dd><dt>Last step</dt><dd>${k0 ? (si > 0 ? ST[si - 1].n + ' · ' + dt(PT[j * NS + si - 1]) : 'lead created · ' + dt(JT[j])) : ST[NS - 1].n + ' · ' + dt(k.since)}</dd>${k.cat === 'pend' ? `<dt>Waiting</dt><dd>${dur(Date.now() - k.since)}${custSide ? ` · customer window ${dur(WIN[ST[si].k])}` : ''}</dd>` : ''}</dl>
     <div class="sec"><h4>Journey</h4>${steps(j, si, k.cat === 'pend')}</div>
     ${optSec(j)}
-    <div class="sec"><h4>Why it stopped</h4><p class="why" style="margin:0">${k.cat === 'pend' ? (WIN[ST[si].k] ? `No error. The customer has not done this step yet. If nothing happens within ${dur(WIN[ST[si].k])} of the last step, it is counted as "did not continue".` : 'No error. The system is doing this step now; it takes seconds.') : k.cat === 'gone' && ST[si].k === 'qq' ? 'No error. The lead was created but no quote has been asked for. If the customer or agent asks for a quote later, this same lead carries on.' : k.cat === 'gone' ? 'No error. The customer stopped here and did not come back within the customer window. Reminders were sent.' : k.cat === 'killed' ? 'The same customer bought a policy through another source first, so this lead was closed and the agent was told why.' : 'Done.'}</p></div>
+    ${k0 ? `<div class="sec"><h4>${k.cat === 'pend' ? 'What it is waiting for' : 'Why it stopped'}</h4><p class="why" style="margin:0">${k.cat === 'pend' ? (WIN[ST[si].k] ? `No error. The customer has not done this step yet. If nothing happens within ${dur(WIN[ST[si].k])} of the last step, it is counted as "did not continue".` : 'No error. The system is doing this step now; it takes seconds.') : k.cat === 'gone' && ST[si].k === 'qq' ? 'No error. The lead was created but no quote has been asked for. If the customer or agent asks for a quote later, this same lead carries on.' : k.cat === 'gone' ? 'No error. The customer stopped here and did not come back within the customer window. Reminders were sent.' : k.cat === 'killed' ? 'The same customer bought a policy through another source first, so this lead was closed and the agent was told why.' : 'Done.'}</p></div>` : ''}
     ${msgs.length ? commsBlock(msgs, isPartner(j) ? 'customer and agent' : 'customer') : ''}
     <div class="sec"><h4>Timeline</h4><div class="tl">${tl.sort((a, b) => a.t - b.t).map(x => `<div class="${x.c}">${esc(x.x)}<small>${dt(x.t)}${x.w ? ' · Ops' : ''}</small></div>`).join('')}</div></div>`,
-    custSide ? remindFoot(isPartner(j)) : `<span class="note" style="margin:0">${k.cat === 'gone' && ST[si].k === 'qq' ? 'Nothing for Ops to do. Leads without a quote are sales pipeline.' : k.cat === 'gone' ? 'Closed. A new lead starts if the customer comes back.' : 'Nothing to do.'}</span>`, { k: 'j', i: j });
+    custSide ? remindFoot(isPartner(j)) : `<span class="note" style="margin:0">${k.cat === 'gone' && ST[si].k === 'qq' ? 'Nothing for Ops to do. Leads without a quote are sales pipeline.' : k.cat === 'gone' ? 'Closed. A new lead starts if the customer comes back.' : k.cat === 'pend' ? 'The system is doing this step now.' : k.cat === 'killed' ? 'Closed: the policy was bought through the other lead.' : 'Policy issued. Every detail is under "Details submitted".'}</span>`, { k: 'j', i: j });
 }
 
 /* ============ failures list ============ */
@@ -1834,8 +1846,8 @@ function dupBlock() {
 /* ============ panels ============ */
 let P = null;
 function panel(h, b, f, ctx) {
-  const keep = P && ctx && P.k === ctx.k && P.i === ctx.i ? $('#pB').scrollTop : 0; P = ctx;
-  $('#pH').innerHTML = h + '<button class="x" data-close aria-label="Close">×</button>'; $('#pB').innerHTML = b; $('#pF').innerHTML = f;
+  const keep = P && ctx && P.k === ctx.k && P.i === ctx.i ? $('#pB').scrollTop : 0; if (ctx) ctx.via = VIA || (P && P.k === ctx.k && P.i === ctx.i ? P.via : null); P = ctx;
+  $('#pH').innerHTML = h + '<button class="x" data-close aria-label="Close">×</button>'; $('#pB').innerHTML = b; $('#pF').innerHTML = f; panelLinks(ctx);
   $('#panel').classList.add('on'); $('#panel').setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); $('#pB').scrollTop = keep;
 }
 function closePanel() { P = null; $('#panel').classList.remove('on'); $('#panel').setAttribute('aria-hidden', 'true'); $('#scrim').classList.remove('on'); }
@@ -1844,7 +1856,7 @@ const STEPN = ['Lead', 'Quote', 'Proposal', 'UW', 'Options', 'Consent', 'OTP', '
 function steps(j, failSt, pend) { return `<div class="steps">${ST.map((s, i) => { const ok = !isNaN(PT[j * NS + i]); const bad = i === failSt && !ok; return `<div class="${ok ? 'ok' : bad ? (pend ? 'pend' : 'bad') : ''}"><i></i>${STEPN[i]}</div>`; }).join('')}</div>`; }
 function hexId(seed) { const r = RNG(seed); return Array.from({ length: 4 }, () => Math.floor(r() * 65536).toString(16).padStart(4, '0')).join('-'); }
 function logFor(f) {
-  const e = E[f.code], p = person(f.j), pin = String(400001 + (f.j * 37) % 99000);
+  const e = E[f.code], p = person(f.j), pin = pinOf(p);
   const call = e.call.replace('{reg}', p.reg.replace(/ /g, '')).replace('{txn}', 'TXN' + (880000 + f.j)), res = e.res.replace('{pin}', pin).replace('{why}', f.code === 'ENACH_FAIL' ? payData(f).why : '');
   const cls = h => h >= 200 && h < 300 && h !== 202 ? 'o' : h === 202 ? 'w' : 'e';
   let s = `<span class="m">${tsec(f.t)}</span>  ${esc(call)}\n             <span class="${cls(e.http)}">→ ${e.http} ${e.ht}</span>  <span class="m">(${fmt(f.ms)} ms)</span>\n             <span class="m">journey ${jid(f.j)} · request ${hexId(f.i + 1)}</span>\n             <span class="m">response</span> ${esc(res)}\n`;
@@ -1860,7 +1872,7 @@ function whyFor(f) {
   return `<b>Server downtime.</b> ${esc(svcName)} could not be reached (${e.http}). Every journey that hit it is held under one incident ticket and retried every 2 minutes until the service is back. Retry is available.`;
 }
 function openF(i) {
-  if (ST[F[i].st].k === 'kyc' && F[i].type === 'val') { closePanel(); return go('kycr', { fid: i }); }
+  if (ST[F[i].st].k === 'kyc' && F[i].type === 'val') return go('kycr', { fid: i });
   const f = F[i], e = E[f.code], t = tkt(f.tk), p = person(f.j), wc = f.state === 'with_cust';
   const tl = [{ t: f.t, x: `${ST[f.st].s} failed: ${e.msg}`, c: 'bad' }];
   if (t && t.inc) { tl.push({ t: f.t + 1000, x: `Held in incident ${t.id}, raised at ${tstr(t.created)}`, c: '' }); t.log.filter(l => l.t > f.t).forEach(l => tl.push({ t: l.t, x: l.txt, w: l.who, c: l.who === 'System' ? '' : 'ok' })); }
@@ -1917,7 +1929,7 @@ function openU(i) {
     ${u.docs.length ? `<div class="sec"><h4>Asked for, in one go</h4><div class="ckl">${u.docs.map(d => { const vDoc = /vendor|inspection/i.test(d), done = vDoc ? u.phases.some(ph => ph.w === 'vendor' && /report/.test(ph.n) && ph.to) : custDone; return `<div><i class="${done ? 'y' : 'n'}">${done ? '✓' : '✗'}</i>${esc(d)}</div>`; }).join('')}</div></div>` : ''}
     ${msgs.length || wc ? commsBlock(msgs, 'customer') : ''}
     <div class="sec"><h4>Timeline</h4><div class="tl">${tl.sort((a, b) => a.t - b.t).map(x => `<div class="${x.c}">${esc(x.x)}<small>${dt(x.t)}${x.w ? ' · ' + x.w : ''}</small></div>`).join('')}</div></div>
-    <p class="note" style="margin:0">${piLive ? 'Check the photos, mark any damage that goes on the policy, then approve, ask for new photos or decline.' : 'The underwriter decides in the underwriting workbench. Ops can only chase whoever the case is waiting on.'}</p>`,
+    <p class="note" style="margin:0">${piLive ? 'Check the photos, mark any damage that goes on the policy, then approve, ask for new photos or decline.' : 'The underwriter decides in the underwriting workbench. Ops can only chase whoever the case is waiting on. The workbench has its own sample cases, so this one is not in it yet.'}</p>`,
     act, { k: 'u', i });
 }
 function uAction(a) {
@@ -1925,11 +1937,11 @@ function uAction(a) {
   u.log = u.log || []; u.log.push({ t: now, txt }); toast(txt + '.'); render(); openU(P.i);
 }
 function openD(i) {
-  const d = D[i], a = person(d.seed % 99991 + 3), health = d.p === 'health', key = health ? `${a.name}, born 14 Mar 1984` : a.reg;
+  const d = D[i], a = person(d.j != null ? d.j : d.mj != null ? d.mj : d.seed % 99991 + 3), health = d.p === 'health', key = health ? `${a.name}, born ${dupDob(d)}` : a.reg;
   const agentMsg = d.kind === 'killed' ? `A policy is already active for ${key}: ${d.mid}, valid till ${dstr(d.valid)} ${new Date(d.valid).getFullYear()}. This lead has been closed.` : d.state === 'killed_later' ? `${key} has just been insured through another channel. This lead has been closed.` : '';
   let cmp;
   if (d.kind === 'killed') cmp = [['Matched on', key, key], ['Product', PROD[d.p].n, PROD[d.p].n], ['Came from', d.src, d.msrc], ['Policy', 'new lead', `${d.mid} · issued ${dstr(d.issued)}`]];
-  else cmp = [['Name', a.name, a.name], [health ? 'Mobile and date of birth' : 'Registration', health ? a.mob + ' · 14 Mar 1984' : a.reg, health ? a.mob + ' · 14 Mar 1984' : a.reg], ['Came from', d.src, d.msrc]];
+  else cmp = [['Name', a.name, a.name], [health ? 'Mobile and date of birth' : 'Registration', health ? a.mob + ' · ' + dupDob(d) : a.reg, health ? a.mob + ' · ' + dupDob(d) : a.reg], ['Came from', d.src, d.msrc]];
   const ruleTxt = { merged: 'Same customer from the same source within 30 days, so the new request was merged into the first lead. The agent continues on one journey with the quote carried over.', separate: 'Same customer, but from a different source. Leads from different sources are never merged: both stay open, and whichever is issued first wins. The others are then killed.', won: 'Same customer from a different source. This lead was issued first, so the other lead was killed and its agent was told.', killed_later: 'Same customer from a different source. The other lead was issued first, so this one was killed and its agent was told.', killed: 'A policy is already active for this customer, so the new lead was killed as soon as it came in. The agent sees the reason on screen.', unmerged: 'Unmerged by Ops: now runs as its own lead.', reopened: 'Reopened by Ops: now runs as its own lead.' }[d.state];
   panel(`<div><h2>${d.kind === 'merged' ? 'Duplicate merged' : d.kind === 'killed' ? 'Lead killed: policy already issued' : 'Same customer, different source'}</h2><small>${d.nid} · ${dt(d.t)} · ${PROD[d.p].n}</small><div class="tags"><span class="pill ${DRES[d.state][1]}">${DRES[d.state][0]}</span></div></div>`,
     `<div class="sec"><h4>Side by side</h4><table class="cmp"><tr><th></th><th>New lead</th><th>${d.kind === 'killed' ? 'Active policy' : 'First lead'}</th></tr>${cmp.map(x => `<tr><th>${x[0]}</th><td class="${x[0] === 'Came from' ? (x[1] === x[2] ? 'same' : 'diff') : x[0] === 'Policy' ? '' : 'same'}">${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join('')}</table></div>
@@ -1951,9 +1963,9 @@ const KDOCS = ['Passport', 'Driving licence', 'Voter ID', 'Aadhaar (masked)'];
 function kycData(f) {
   if (f.kd) return f.kd;
   const r = RNG(f.i * 13 + 5), p = person(f.j), first = p.name.split(' ')[0], last = p.name.split(' ')[1];
-  const dob = `${1 + Math.floor(r() * 27)} ${pick(r, MON)} ${1965 + Math.floor(r() * 35)}`, gender = r() < .5 ? 'Male' : 'Female';
-  const pin = String(400001 + (f.j * 37) % 99000), addr = `${10 + Math.floor(r() * 300)}, ${pick(r, ['Shanti Nagar', 'Green Park', 'MG Road', 'Kothrud', 'Indiranagar', 'Viman Nagar'])}, ${pick(r, ['Pune', 'Bengaluru', 'Nagpur', 'Nashik'])}`;
-  const pan = 'XXXXX' + (1000 + Math.floor(r() * 8999)) + 'X';
+  const xf = jf(f.j).x, dob = (r(), r(), r(), xf.dob), gender = (r(), xf.gender);
+  const pin = pinOf(p), addr = p.addr.replace(/ \d{6}$/, ''), addr0 = `${10 + Math.floor(r() * 300)}, ${pick(r, ['Shanti Nagar', 'Green Park', 'MG Road', 'Kothrud', 'Indiranagar', 'Viman Nagar'])}, ${pick(r, ['Pune', 'Bengaluru', 'Nagpur', 'Nashik'])}`;
+  const pan = (r(), xf.pan);
   const prop = { Name: p.name, 'Date of birth': dob, Gender: gender, Address: addr + ' ' + pin, PAN: pan, Mobile: p.mob };
   // the first KYC attempt and what came back
   const first0 = { CKYC_NF: 'CKYC search by PAN', PAN_NAME: 'CKYC search by PAN', FACE_LOW: 'eKYC (Aadhaar OTP) with face match' }[f.code];
@@ -1987,6 +1999,7 @@ function kycPage() {
   let h = crumb(`<button data-fst="kyc">KYC</button> / ${jid(f.j)}`).replace(/<\/div>$/, qn + '</div>') + `
   <div class="rvhead"><div><h1>KYC referral: ${esc(E[f.code].msg)}</h1><p>${jid(f.j)} · ${esc(p.name)} · ${PROD[PK[JP[f.j]]].n} · ${esc(jsrc(f.j))}</p></div>
     <div class="rvtags"><span class="pill ${rv ? (late ? 'red' : 'amber') : wc ? 'amber' : f.state === 'dropped' ? 'grey' : 'green'}">${esc(stateTxt)}</span><span class="pill blue">Source: ${esc(K.src)}</span></div></div>
+  ${goBar('f:' + f.i)}
   <div class="why rvwhy"><b>What happened:</b> ${esc(K.first0)} returned "${esc(E[f.code].msg)}". ${K.doc ? `The customer uploaded a ${esc(K.doc.type.toLowerCase())} through the link. ${bad ? bad + ' field' + (bad > 1 ? 's do' : ' does') + ' not match the proposal.' : 'Every field matches the proposal.'}` : 'The customer has been sent a link to finish KYC by DigiLocker, video KYC or a document upload.'}</div>
   <div class="rv">
     <div class="col">
@@ -2083,23 +2096,25 @@ function callAct(a) {
 // reopened items: tag labels, and one tag handler per module (filled in by each module)
 const REO_TAG = { new: ['New request', 'blue'], incorrect: ['Incorrect closure', 'red'] };
 const REO = {};
-const PAGE_SEC = { home: 'nb', stage: 'nb', uw: 'nb', kycr: 'nb', pirev: 'nb', shome: 'svc', slist: 'svc', appr: 'svc', rqlist: 'svc', rqq: 'svc', ghome: 'grv', glist: 'grv', cc: 'cc', dhome: 'dms', ddoc: 'dms', dreg: 'dms', dash: 'dash', rend: 'rules', rdoc: 'rules', rops: 'rules', rtry: 'rules', ai: 'rules', chome: 'clm', rsa: 'clm', rnw: 'rnw', ptr: 'ptr', srch: 'srch' };
+const PAGE_SEC = { home: 'nb', stage: 'nb', uw: 'nb', kycr: 'nb', pirev: 'nb', shome: 'svc', slist: 'svc', appr: 'svc', rqlist: 'svc', rqq: 'svc', ghome: 'grv', glist: 'grv', cc: 'cc', dhome: 'dms', ddoc: 'dms', dreg: 'dms', dash: 'dash', rend: 'rules', rdoc: 'rules', rops: 'rules', rtry: 'rules', ai: 'rules', chome: 'clm', rsa: 'clm', rnw: 'rnw', ptr: 'ptr', srch: 'srch', rec: 'nb' };
 const SEC_HOME = { nb: 'home', svc: 'shome', grv: 'ghome', cc: 'cc', dms: 'dhome', dash: 'dash', rules: 'rend', clm: 'chome', rnw: 'rnw', ptr: 'ptr' };
 const SEC_NAME = { nb: 'New business', svc: 'Servicing', grv: 'Grievance', cc: 'Contact centre', dms: 'Documents', dash: 'Dashboard', rules: 'Rules', srch: 'Search', clm: 'Claims', rnw: 'Renewals', ptr: 'Partners' };
 function render() {
+  if (S.page === 'rec') PAGE_SEC.rec = RECSEC[(S.rk || 'j:').split(':')[0]] || 'nb';
   const w = W(), sec = PAGE_SEC[S.page] || 'nb'; document.body.dataset.sec = sec;
   $('#winTxt').textContent = S.tf === 'open' ? 'Every open item, whatever its age' : S.tf === 'today' ? `${dstr(w.from)}, 00:00 to ${tstr(w.to)}` : S.tf === 'yday' ? dstr(w.from) : `${dstr(w.from)} to ${dstr(w.to)}`;
   $$('.nav button').forEach(b => { const on = b.dataset.nav === sec; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.title = 'NxSure Ops · ' + SEC_NAME[sec];
-  ({ nb: nbRender, svc: svcRender, grv: grvRender, cc: ccRender, dms: dmsRender, dash: dashRender, rules: rulesRender, srch: srchPage, clm: clmRender, rnw: rnwRender, ptr: ptrRender })[sec]();
+  if (S.page === 'rec') recPage(); else ({ nb: nbRender, svc: svcRender, grv: grvRender, cc: ccRender, dms: dmsRender, dash: dashRender, rules: rulesRender, srch: srchPage, clm: clmRender, rnw: rnwRender, ptr: ptrRender })[sec]();
+  viaBar();
   if (typeof gsSync === 'function') gsSync();
 }
 function nbRender() { if (S.page === 'home') home(); else if (S.page === 'stage') stagePage(); else if (S.page === 'uw') uwPage(); else if (S.page === 'kycr') kycPage(); else if (S.page === 'pirev') piPage(); }
 const SVC_PAGES = ['shome', 'slist', 'appr', 'rqlist', 'rqq'];
-const snap = () => ({ pu: S.pu, q: S.q, qs: S.qs, fid: S.fid, cat: S.cat, age: S.age, scope: S.scope, tf: S.tf, page: S.page, st: S.st, fs: S.fs, ft: S.ft, fk: S.fk, uq: S.uq, dq: S.dq, pg: S.pg, sv: S.sv, sq: S.sq, sf: S.sf, sid: S.sid, sfr: S.sfr, scat: S.scat, skind: S.skind, sage: S.sage, qo: S.qo, qt: S.qt, gq: S.gq, gcat: S.gcat, gage: S.gage, gid: S.gid, gfr: S.gfr, grs: S.grs, did: S.did, dmq: S.dmq, dron: S.dron, drst: S.drst, ccv: S.ccv, dsec: S.dsec, rf: S.rf, rqt: S.rqt, rage: S.rage, cq: S.cq, rnq: S.rnq, ptg: S.ptg, aik: S.aik, opq: S.opq, ops: S.ops, opc: S.opc });
+const snap = () => ({ pan: P ? { k: P.k, i: P.i, via: P.via } : null, via: S.via, rk: S.rk, sdoc: S.sdoc, pu: S.pu, q: S.q, qs: S.qs, fid: S.fid, cat: S.cat, age: S.age, scope: S.scope, tf: S.tf, page: S.page, st: S.st, fs: S.fs, ft: S.ft, fk: S.fk, uq: S.uq, dq: S.dq, pg: S.pg, sv: S.sv, sq: S.sq, sf: S.sf, sid: S.sid, sfr: S.sfr, scat: S.scat, skind: S.skind, sage: S.sage, qo: S.qo, qt: S.qt, gq: S.gq, gcat: S.gcat, gage: S.gage, gid: S.gid, gfr: S.gfr, grs: S.grs, did: S.did, dmq: S.dmq, dron: S.dron, drst: S.drst, ccv: S.ccv, dsec: S.dsec, rf: S.rf, rqt: S.rqt, rage: S.rage, cq: S.cq, rnq: S.rnq, ptg: S.ptg, aik: S.aik, opq: S.opq, ops: S.ops, opc: S.opc });
 function syncTf() { $$('#tf button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tf === S.tf))); }
-function go(page, o = {}) { S.hist.push(snap()); Object.assign(S, { page, pg: 0 }, o); closePanel(); render(); window.scrollTo({ top: 0 }); }
-function back() { const prev = S.hist.pop(); Object.assign(S, prev || { page: SEC_HOME[PAGE_SEC[S.page] || 'nb'] }); syncTf(); closePanel(); render(); window.scrollTo({ top: 0 }); }
+function go(page, o = {}) { S.hist.push(snap()); Object.assign(S, { page, pg: 0, via: null }, o); closePanel(); render(); window.scrollTo({ top: 0 }); }
+function back() { const prev = S.hist.pop(); Object.assign(S, prev || { page: SEC_HOME[PAGE_SEC[S.page] || 'nb'] }); syncTf(); closePanel(); render(); window.scrollTo({ top: 0 }); if (prev) panBack(prev.pan); }
 document.addEventListener('click', ev => {
   const t = ev.target, c = s => t.closest(s); let x;
   if (c('[data-close]') || t.id === 'scrim') return closePanel();
@@ -2117,7 +2132,7 @@ document.addEventListener('click', ev => {
   if (c('[data-rem]') && P && (P.k === 'f' || P.k === 'u')) { const obj = P.k === 'f' ? F[P.i] : U[P.i], tpl = P.k === 'f' ? (TPL[obj.code] || E[obj.code].msg) : TPL[obj.cur.tpl] || 'Reminder'; addReminder(obj, tpl); render(); (P.k === 'f' ? openF : openU)(P.i); return reopenSoon(); }
   if (c('[data-copy]') && P && P.k !== 's') return copyLink(P.i * 13 + (P.k === 'f' ? 1 : 2));
   if ((x = c('[data-uw]'))) return go('uw', { uq: x.dataset.uw || 'uw' });
-  if ((x = c('[data-topen]'))) return openT(x.dataset.topen);
+  if ((x = c('[data-topen]'))) return x.closest('#panel') ? goKey('t:' + x.dataset.topen) : openT(x.dataset.topen);
   if ((x = c('[data-tk]'))) return go('stage', { st: 'all', fk: x.dataset.tk, ft: 'all' });
   if ((x = c('[data-fst]'))) return go('stage', { st: x.dataset.fst, cat: x.dataset.cat || null, age: '', dq: 'merged', scope: null });
   if ((x = c('[data-board]'))) return go('stage', { st: x.dataset.bk === 'pay' ? 'pay' : x.dataset.bk, cat: null, age: x.dataset.age, scope: x.dataset.board });
@@ -2212,7 +2227,7 @@ function piOf(u) {
   const ab = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789', vin = 'MA' + pick(r, ['3', '1', 'L']) + Array.from({ length: 14 }, () => ab[Math.floor(r() * ab.length)]).join('');
   const insp = u.phases.find(ph => ph.w === 'cust' && ph.tpl === 'insp'), at = insp && insp.to ? insp.to : (u.cur ? u.cur.from - 25 * MIN : u.t + 3 * HR);
   const fail = new Set(); if (old) fail.add('age');
-  const extra = ['geo', 'light', 'odo', 'vin', 'photos'].sort(() => r() - .5).slice(0, r() < .45 ? 1 : r() < .75 ? 0 : 2); extra.forEach(x => fail.add(x));
+  const extra = ['geo', 'light', 'odo', 'vin', 'photos'].sort(() => r() - .5).slice(0, r() < .45 ? 1 : r() < .75 ? 0 : 2); extra.forEach(x => fail.add(x === 'light' && sod(at) + 21 * HR > T0 ? 'odo' : x));
   // what the AI found on the outside photos
   const ext = [0, 1, 2, 3], nd = 1 + Math.floor(r() * 3), ai = [];
   for (let k = 0; k < nd; k++) {
@@ -2224,7 +2239,7 @@ function piOf(u) {
   if (!ai.length) ai.push({ ph: 0, part: Object.keys(views[0].parts)[0], type: 'Scratch', sev: 'Minor', conf: .72, est: 2200, x: 120, y: 172, w: 60, h: 18, st: 'open' });
   if (ai.some(x => x.conf < .85)) fail.add('conf'); if (ai.some(x => piGlass(x.part))) fail.add('safety'); if (ai.reduce((s, x) => s + x.est, 0) > 15000) fail.add('cost');
   if (!fail.size || (fail.size === 1 && fail.has('age') && !old)) fail.add('conf');
-  const night = fail.has('light'), hr = night ? 19 + Math.floor(r() * 2) : 9 + Math.floor(r() * 7), atT = sod(at) + hr * HR + Math.floor(r() * 59) * MIN;
+  const night = fail.has('light'), hr = night ? 19 + Math.floor(r() * 2) : 9 + Math.floor(r() * 7), atT = Math.min(sod(at) + hr * HR + Math.floor(r() * 59) * MIN, T0 - 5 * MIN);
   const vinPhoto = fail.has('vin') ? vin.slice(0, 9) + (vin[9] === '8' ? 'B' : '8') + vin.slice(10, 15) + (vin[15] === '0' ? 'D' : '0') + vin[16] : vin;
   const o = { u, bike, model, yr, color, reg: p.reg, vin, vinPhoto, eng: (bike ? 'JA' : 'K') + Math.floor(r() * 9e6 + 1e6), odo: old ? Math.floor(btw(r, 98000, 186000)) : Math.floor(btw(r, 12000, 84000)),
     at: atT, how: r() < .62 ? 'self' : 'visit', insp: pick(r, ['R. Shinde', 'A. Kulkarni', 'M. Thomas', 'S. Reddy', 'P. Yadav']), dist: fail.has('geo') ? Math.round(btw(r, 6, 22)) : Math.round(btw(r, 1, 18)) / 10,
@@ -2327,6 +2342,7 @@ function piPage() {
   const state = live ? `<span class="pill ${late ? 'red' : 'blue'}">Waiting on you · ${dur(Date.now() - u.cur.from)}${late ? ', over 1 hour' : ''}</span>` : u.cur ? `<span class="pill amber">${esc(u.cur.n)}</span>` : `<span class="pill ${OUT[u.state][1]}">${OUT[u.state][0]}${u.at ? ' · ' + dt(u.at) : ''}</span>`;
   $('#main').innerHTML = crumb(`<button data-uwpage>Underwriting</button> / Pre-inspection`) + `
   <div class="ph"><div><h1>Pre-inspection · ${pid(u.j)}</h1><p>${PROD[PK[JP[u.j]]].n} · <b>${esc(o.model)}</b> ${o.yr} · ${esc(o.reg)} · ${esc(p.name)} · ${esc(jsrc(u.j))}. ${u.rc === 'OLD15' ? `The vehicle is ${2026 - o.yr} years old, so photos are needed before cover starts.` : `The last policy lapsed ${o.lapse} days ago, so photos are needed before cover starts.`}</p><p class="pinot"><b>Not approved by the system:</b> ${failed.map(([k, n]) => esc(PI_SHORT[k] || n)).join(' · ')}</p></div><div class="tags">${state}</div></div>
+  ${goBar('pi:' + S.pu)}
   <div class="card piwork"><div class="pithumbs">${o.views.map((w, i) => { const n = o.marks.filter(m => m.ph === i).length, a = o.ai.filter(x => x.ph === i && x.st === 'open').length; return `<button class="pith ${i === o.cur ? 'on' : ''}" data-pi="ph:${i}" aria-pressed="${i === o.cur}">${piPhoto(o, i, { small: 1 })}<span>${esc(w.n)}${n ? ` <em class="mk">${n}</em>` : ''}${a && live ? ` <em class="ai">AI ${a}</em>` : ''}${i === o.miss ? ' <em class="ms">missing</em>' : ''}</span></button>`; }).join('')}</div>
     <div class="pimain"><div class="pibar"><b>${esc(v.n)}</b><span class="mute">${live ? 'Drag on the photo to mark a damage. It goes on the policy.' : 'Marked damages are on the policy.'}</span><label class="pitog"><input type="checkbox" id="piAi" ${o.showAi ? 'checked' : ''}> Show AI findings</label><span class="cbb" style="margin:0"><button class="btn sm" data-pi="ph:${(o.cur + o.views.length - 1) % o.views.length}" aria-label="Previous photo">‹</button><button class="btn sm" data-pi="ph:${(o.cur + 1) % o.views.length}" aria-label="Next photo">›</button></span></div>
       <div class="pistage ${live && o.cur !== o.miss ? 'draw' : ''}" id="piStage">${piPhoto(o, o.cur, { draft: o.draft })}</div>
@@ -3052,7 +3068,7 @@ function review(c) {
   }
   if (rv.docs.length) rv.checks.unshift(['Documents not edited (tamper check)', true]);
   if (rv.docs.length) rv.checks.unshift([`Documents readable (OCR ${Math.min(...rv.docs.map(d => d.ocr))}%)`, Math.min(...rv.docs.map(d => d.ocr)) >= 80]);
-  c.rv = rv; return rv;
+  rv.raw = { start, end, prem, idv, si, chassis }; c.rv = rv; return rv;
 }
 
 /* ============ approval review: one screen with everything needed ============ */
@@ -3066,6 +3082,7 @@ function apprPage() {
   let h = `<div class="crumb"><button class="back" data-back aria-label="Back">← Back</button><span><button data-shome>Servicing</button> / <button data-sgo="approve">Awaiting approval</button> / ${c.id}</span>${open && queue.length > 1 ? `<span class="qnav">${qi + 1} of ${queue.length}<button class="btn sm" data-snext="-1" ${qi > 0 ? '' : 'disabled'}>Previous</button><button class="btn sm" data-snext="1" ${qi < queue.length - 1 ? '' : 'disabled'}>Next</button></span>` : ''}</div>
   <div class="rvhead"><div><h1>${esc(want)}</h1><p>${c.id} · ${esc(p.name)} · ${c.pol} · ${PROD[c.p].n} · came by ${SCHK[c.ch].n.toLowerCase()}</p></div>
     <div class="rvtags">${open ? `<span class="pill ${late ? 'red' : 'amber'}">Waiting for approval ${dur(Date.now() - c.since)}</span>` : `<span class="pill ${sWhere(c)[1]}">${esc(sWhere(c)[0])}</span>`}<span class="pill ${c.closedAt ? 'grey' : left < 2 * DAY ? 'amber' : 'grey'}">${c.closedAt ? 'closed in ' + dur(c.closedAt - c.t) : left < 0 ? dur(-left) + ' past 7 days' : '7-day clock: ' + dur(left) + ' left'}</span>${callBtn('s:' + c.id)}${mailBtn('s:' + c.id)}</div></div>
+  ${goBar('s:' + c.id)}
   <div class="why rvwhy"><b>Why it needs approval:</b> ${esc(c.nstpWhy)}. ${fails ? `${fails} of ${rv.checks.length} checks did not pass; everything else did.` : 'Every check passed.'}</div>
   <div class="ibar"><div><small>${c.type === 'end' ? 'Intent' : 'Cancellation reason'}</small><b>${esc(c.type === 'end' ? c.it.n : c.rs.n)}</b><span>${c.ichg ? `changed by Ops from ${esc(c.ichg.from)}` : c.intent === 'form' ? 'chosen by the customer on the form' : c.intent === 'fail' ? 'set at review; the model could not read it' : `read by the intent model · ${Math.round(c.conf * 100)}% confidence`}</span></div>${open ? `<label class="field inl">Wrong? Change it to<select class="sel" id="sChg">${sIntentOpts(c).map(n => `<option ${n === (c.type === 'end' ? c.it.n : c.rs.n) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label><button class="btn" data-sichg>Change and re-run</button><small class="mute">The checklist and rules run again for the new ${c.type === 'end' ? 'intent' : 'reason'}. If something new is needed, the customer gets a checklist.</small>` : ''}</div>
   <div class="rv">
@@ -3149,7 +3166,7 @@ function sIntentNote(c) {
 }
 function openS(id) {
   const c = SV.cases.find(x => x.id === id); if (!c) return;
-  if (c.open === 'approve') { closePanel(); return go('appr', { sid: id, sdoc: 0 }); }
+  if (c.open === 'approve') { if (P && P.k === 's' && P.i === id) closePanel(); return go('appr', { sid: id, sdoc: 0 }); }
   const p = sperson(c.seed), wh = sWhere(c), want = c.type === 'end' ? sWant(c) : 'Cancel: ' + c.rs.n, f = c.fail, late = sLate(c), msgs = svcComms(c);
   const custSide = c.open === 'pending' || c.open === 'pd';
   const confC = c.conf >= .7 ? 'var(--ok)' : c.conf > 0 ? 'var(--warn)' : 'var(--bad)';
@@ -3785,7 +3802,7 @@ function openQ(id) {
 }
 function qAction(a) {
   const c = SV.cases.find(y => y.id === P.i), now = Date.now();
-  if (a === 'full') { closePanel(); return openS(c.id); }
+  if (a === 'full') return goKey('s:' + c.id);
   if (a === 'right') { c.samp = { at: now, ok: true, by: 'Ops' }; c.ev.push({ k: 'sample', t: now, txt: 'Sample check by Ops: the intent was right', cls: 'a' }); toast('Sample check saved: intent was right.'); }
   if (a === 'wrong') { const v = $('#qSamp').value, cur = c.type === 'end' ? c.it.n : c.rs.n; if (v === cur) { toast('Pick the right one first, or press "Intent was right".'); return; } c.samp = { at: now, ok: false, was: cur, by: 'Ops' }; c.ev.push({ k: 'sample', t: now, txt: `Sample check by Ops: the intent was wrong (read as ${cur}); label sent back to train the model`, cls: 'w' }); const msg = sChangeIntent(c, v); toast(msg || `Corrected to ${v}.`); }
   render(); openQ(c.id);
@@ -3847,6 +3864,7 @@ const gDecided = g => g.team === 'claims' && ['claim_rej', 'claim_short', 'cashl
 const gOwner = g => { const d = gDecided(g); return d ? RULEFN.reviewer(GPEOPLE[g.team], d).who : GTEAM[g.team][1]; };
 const GRSK = Object.fromEntries(GRS.map(x => [x.k, x]));
 // what the customer wrote, by reason
+const GTXTM = { claim_rej: 'My claim {clm} was rejected saying the driving licence was not valid. It was valid on that day. Please review this again.', missell: 'The agent told me zero depreciation was included. Now I find it is not. I was misled.' };
 const GTXT = {
   claim_rej: 'My claim {clm} was rejected saying the illness existed before the policy. I disclosed everything when I bought it. Please review this again.',
   claim_delay: 'I submitted all documents for claim {clm} on {d}. It is still not settled and nobody gives me a date.',
@@ -4085,7 +4103,7 @@ function gRow(g) {
 function gText(g) {
   const p = sperson(g.seed), r = RNG(g.seed + 3);
   if (g.src === 'day7') return `Service request ${g.linkId} was still open on day 7, so the system registered it as a complaint. The customer did not have to ask.`;
-  return GTXT[g.rs.k].replace('{clm}', g.linkId).replace('{sr}', g.linkId).replace('{jr}', g.linkId).replace('{d}', dstr(g.t - Math.floor(btw(r, 6, 25)) * DAY)).replace('{nm2}', pick(r, ['my father', 'my wife', 'my mother']));
+  return (g.p !== 'health' && GTXTM[g.rs.k] || GTXT[g.rs.k]).replace('{clm}', g.linkId).replace('{sr}', g.linkId).replace('{jr}', g.linkId).replace('{d}', dstr(g.t - Math.floor(btw(r, 6, 25)) * DAY)).replace('{nm2}', pick(r, ['my father', 'my wife', 'my mother']));
 }
 function gResText(g, out) {
   const t = out === 'favour' ? GRES.favour[g.rs.k] : GRES[out];
@@ -4108,7 +4126,7 @@ function openG(id) {
   else act = '<button class="btn" data-ga="reopen">Reopen: customer not satisfied</button>';
   const portal = g.src === 'bima' ? `<div class="sec"><h4>IRDAI Bima Bharosa</h4><div class="steps2">${[['Registered', 1], ['Acknowledged', g.ackAt], ['Attended to', g.tagAt], ['Closed', g.closedAt && g.portalAt]].map(s => `<span class="${s[1] ? 'd' : ''}">${s[0]}${s[1] ? ' ✓' : ''}</span>`).join('')}</div><p class="note">Token ${g.token}. Status changes here are mirrored to the portal; the complaint closes only when the portal shows it closed.</p></div>` : '';
   panel(`<div><h2>${esc(g.rs.n)}</h2><small>${g.id} · ${GSRCK[g.src].n} · ${dt(g.t)}</small><div class="tags"><span class="pill ${wh[1]}">${esc(wh[0])}</span><span class="pill ${GTATL[tat][1]}">${GTATL[tat][0]}</span>${g.repeat ? '<span class="pill amber">Repeat complaint</span>' : ''}${g.reopened ? '<span class="pill amber">Reopened once</span>' : ''}</div><div class="hbtns">${callBtn('g:' + g.id)}${mailBtn('g:' + g.id)}</div></div>`,
-    `${reoBlock('g', g.id, g.reo, { newLabel: 'New complaint' })}<dl class="kv"><dt>Customer</dt><dd>${esc(p.name)} · ${p.mob}</dd><dt>Email</dt><dd>${p.email}</dd><dt>Policy</dt><dd>${g.pol} · ${PROD[g.p].n}</dd><dt>Linked to</dt><dd>${g.rs.link === 'claim' ? 'Claim ' : g.rs.link === 'sr' ? 'Service request ' : g.rs.link === 'journey' ? 'Purchase journey ' : 'Policy '}${g.src === 'day7' ? `<button class="lnk" data-ccsr="${g.linkId}">${g.linkId}</button>` : g.linkId}</dd>${gDecided(g) ? `<dt>Decision by</dt><dd>${gDecided(g)}</dd>` : ''}<dt>Owner</dt><dd>${GTEAM[g.team][0]} · ${gOwner(g)}${gDecided(g) ? '<br><small class="mute">Did not make the decision</small>' : ''}</dd><dt>Clock</dt><dd>${clock}</dd></dl>
+    `${reoBlock('g', g.id, g.reo, { newLabel: 'New complaint' })}<dl class="kv"><dt>Customer</dt><dd>${esc(p.name)} · ${p.mob}</dd><dt>Email</dt><dd>${p.email}</dd><dt>${/^PR-/.test(g.pol) ? 'Proposal' : 'Policy'}</dt><dd>${g.pol} · ${PROD[g.p].n}</dd><dt>Linked to</dt><dd>${g.rs.link === 'claim' ? 'Claim ' : g.rs.link === 'sr' ? 'Service request ' : g.rs.link === 'journey' ? 'Purchase journey ' : 'Policy '}${g.src === 'day7' ? `<button class="lnk" data-ccsr="${g.linkId}">${g.linkId}</button>` : g.linkId}</dd>${gDecided(g) ? `<dt>Decision by</dt><dd>${gDecided(g)}</dd>` : ''}<dt>Owner</dt><dd>${GTEAM[g.team][0]} · ${gOwner(g)}${gDecided(g) ? '<br><small class="mute">Did not make the decision</small>' : ''}</dd><dt>Clock</dt><dd>${clock}</dd></dl>
     <div class="sec"><h4>${g.src === 'day7' ? 'Why it was registered' : 'What the customer wrote'}</h4><div class="msgbox"><div class="mh">${g.src === 'day7' ? 'Registered by the system' : g.src === 'bima' ? 'Bima Bharosa complaint' : g.src === 'call' ? 'Call summary (speech to text)' : g.src === 'web' ? 'Website grievance form' : 'Email'} · ${dt(g.t)}</div>${esc(gText(g))}</div></div>
     <div class="sec"><h4>Reason</h4><div class="trow" style="border:0;padding:0"><span>${esc(g.rs.n)}<span class="confb"><i style="width:${g.conf * 100}%;background:${g.conf >= .7 ? 'var(--ok)' : 'var(--warn)'}"></i></span></span><span class="v">${Math.round(g.conf * 100)}%</span></div><p class="note">${g.tagBy === 'sys' ? 'Taken from the service request. No AI was used.' : g.tagBy === 'ops' ? 'The AI was below 70%, so the grievance desk tagged it.' : g.tagAt ? 'Read by the AI at 70% or more and sent to the owner team.' : 'The AI was below 70%. Tag it to send it to the right team.'}</p>${g.tagBy === 'sys' ? '' : aiLine('grv')}${pos && pos !== 'tag' && !g.closedAt ? `<div class="inl2"><select class="sel" id="gRs2">${opts.map(x => `<option value="${x.k}" ${x.k === g.rs.k ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}</select><button class="btn sm" data-ga="retag">Change reason</button></div>` : ''}</div>
     ${g.info ? `<div class="sec"><h4>More details asked</h4><p class="why" style="margin:0">Asked ${dt(g.info.at)}. ${g.info.back ? 'Customer replied ' + dt(g.info.back) + '.' : 'No reply yet.'} The rule allows asking only once.</p></div>` : ''}
@@ -4149,7 +4167,7 @@ document.addEventListener('click', ev => {
   if ((x = c('[data-gq]'))) return go('glist', { gq: x.dataset.gq, gfr: '', gcat: '', grs: '', gage: x.dataset.gage || '' });
   if ((x = c('[data-gtab]')) && S.page === 'glist') { S.gcat = x.dataset.gtab; S.pg = 0; return render(); }
   if ((x = c('[data-gage]')) && S.page === 'glist') { S.gage = x.dataset.gage; S.pg = 0; return render(); }
-  if ((x = c('[data-gopen]'))) return openG(x.dataset.gopen);
+  if ((x = c('[data-gopen]'))) return x.closest('#panel') ? goKey('g:' + x.dataset.gopen) : openG(x.dataset.gopen);
   if ((x = c('[data-ga]')) && P && P.k === 'g') return gAction(x.dataset.ga);
   if ((x = c('tr[data-gcase]'))) return openG(x.dataset.gcase);
 });
@@ -4954,7 +4972,7 @@ function ccPolicies() {
   const cu = ccCu(), pol = cu.pols[CC.pol] || cu.pols[0];
   const tile = (p, i) => { const d = polDue(p); return `<button class="ptile ${i === CC.pol ? 'on' : ''} ${p.st === 'Active' ? '' : 'off'}" data-cc="pol:${i}"><span class="pic ${p.p}">${PICON[p.p]}</span><span class="pt"><b>${PROD[p.p].n}</b><small>${p.no}</small><span class="pill ${p.st === 'Active' ? (d != null && d <= 45 ? 'amber' : 'green') : p.st === 'Expired' ? 'amber' : 'grey'}">${p.st === 'Active' && d != null && d <= 45 ? 'Due in ' + d + ' d' : p.st}</span></span></button>`; };
   const kv = [['Status', pol.st + (pol.cancelled ? ' on ' + dstr(pol.cancelled) : '')], ['Period', `${dfull(pol.from)} to ${dfull(polEnd(pol))}`], pol.veh ? ['Vehicle', pol.veh] : ['Plan', pol.plan], pol.idv ? ['IDV', inr(pol.idv)] : ['Sum insured', inr(pol.si)], pol.members ? ['Members', pol.members] : ['NCB', pol.ncb], ['Premium', inr(pol.prem)], ['Add-ons', (pol.addons || []).join(', ') || 'None'], ['Nominee', pol.nominee || (pol.noNominee ? 'None on file' : '–')], pol.addr ? ['Address', pol.addr] : null, pol.fin ? ['Financier', pol.fin] : null, pol.nameOnPol ? ['Name on policy', pol.nameOnPol] : null, ['Sold through', pol.via]].filter(Boolean);
-  return `<div class="card" id="ccPol"><div class="card-h"><h3>Policies</h3><small>${cu.pols.length}</small></div><div class="card-b"><div class="ptiles">${cu.pols.map(tile).join('')}</div><dl class="kv sm">${kv.map(x => `<dt>${esc(x[0])}</dt><dd class="${x[1] === 'None on file' ? 'late' : ''}">${esc(x[1])}</dd>`).join('')}</dl></div></div>`;
+  return `<div class="card" id="ccPol"><div class="card-h"><h3>Policies</h3><small>${cu.pols.length}</small></div><div class="card-b"><div class="ptiles">${cu.pols.map(tile).join('')}</div><dl class="kv sm">${kv.map(x => `<dt>${esc(x[0])}</dt><dd class="${x[1] === 'None on file' ? 'late' : ''}">${esc(x[1])}</dd>`).join('')}</dl><button class="btn sm" style="margin-top:10px" data-goto="rec:cp:${CUST.indexOf(cu)}.${Math.max(0, cu.pols.indexOf(pol))}">Details submitted</button></div></div>`;
 }
 const CST = { given: ['Given', 'green'], told: ['Told on every call', 'green'], none: ['Not asked yet', 'amber'], declined: ['Said no', 'grey'], withdrawn: ['Withdrawn', 'grey'], na: ['Not needed', 'grey'] };
 const consShow = (cu, k) => cu.cons[k].st !== 'na' && !(k === 'health' && !cu.pols.some(p => p.p === 'health'));
@@ -5119,9 +5137,9 @@ document.addEventListener('click', ev => {
   const t = ev.target, c = s => t.closest(s); let x;
   if (!c('#ccMore')) { const m = $('#ccMore'); if (m) m.classList.remove('on'); } else if (c('.ddm2 [data-cc]')) $('#ccMore').classList.remove('on');
   if ((x = c('[data-cc]')) && S.page === 'cc') { if (x.getAttribute('aria-disabled') === 'true' && !['submit', 'xsend', 'lead'].includes(x.dataset.cc.split(':')[0])) return; const [k, ...rest] = x.dataset.cc.split(':'); if (k === 'search') { const a = ccA(); a.q = $('#ccQs').value; return ccPatch('ccWork'); } return ccAct(k, rest.join(':')); }
-  if ((x = c('[data-ccsr]'))) { const id = x.dataset.ccsr; return go('slist', { sq: 'all', sage: '' }) || setTimeout(() => openS(id), 50); }
-  if ((x = c('[data-cctk]'))) { const id = x.dataset.cctk; go('rqlist', { rf: 'all', rage: '' }); return setTimeout(() => openX(id), 50); }
-  if ((x = c('[data-ccgr]'))) { const id = x.dataset.ccgr; go('ghome'); return setTimeout(() => openG(id), 50); }
+  if ((x = c('[data-ccsr]'))) return goKey('s:' + x.dataset.ccsr);
+  if ((x = c('[data-cctk]'))) return goKey('x:' + x.dataset.cctk);
+  if ((x = c('[data-ccgr]'))) return goKey('g:' + x.dataset.ccgr);
   if (c('[data-ccrec]')) { toast('Playing the recording (sample).'); }
 });
 document.addEventListener('input', ev => { const k = ev.target.dataset && ev.target.dataset.ccf; if (!k) return; const a = ccA(); if (!a) return; a.fields[k] = ev.target.value; a.typing = true; clearTimeout(CC.ty); CC.ty = setTimeout(() => { a.typing = false; const sb = document.querySelector('.subbar small'); if (sb) { const m = ccMissing(a); sb.textContent = m.length ? 'Still needed: ' + m.join(', ') : 'Everything is in.'; sb.className = m.length ? 'mute' : 'okc'; } }, 400); });
@@ -5402,6 +5420,7 @@ function dDoc() {
   const rows = ty ? ty.f.map(f => { const b = doc.boxes[f[0]], cf = doc.conf2 && doc.conf2[f[0]]; return `<div class="kvp ${DM.arm === f[0] ? 'arm' : ''}"><div class="kvh"><b>${esc(f[1])}${f[2] ? ' <span class="req">*</span>' : ''}</b>${cf ? `<span class="pill ${cf >= .85 ? 'green' : 'amber'}">OCR ${Math.round(cf * 100)}%</span>` : ''}</div><input class="inp" data-dkv="${f[0]}" value="${esc(doc.vals[f[0]] || '')}" placeholder="${b ? 'Nothing read: draw the box again' : 'Pick it on the document, or type it'}" ${doc.st === 'filed' ? 'disabled' : ''}>${f[3] ? `<small class="mute">${esc(f[3])}</small>` : ''}<div class="kvf"><small class="mono">${b ? fmtBox(b) : 'no box yet'}</small>${doc.st === 'filed' ? '' : `<button class="btn sm ${DM.arm === f[0] ? 'pri' : ''}" data-dpick="${f[0]}">${DM.arm === f[0] ? 'Drawing… press Esc to stop' : b ? 'Draw again' : 'Pick on document'}</button>`}</div></div>`; }).join('') : '';
   $('#main').innerHTML = `${dSub(doc.st === 'new' ? 'doc' : '')}<div class="crumb"><button class="back" data-back aria-label="Back">← Back</button><span><button data-dhome>Documents</button> / ${doc.id}</span>${doc.st === 'new' && inbox.length > 1 ? `<span class="qnav">${qi + 1} of ${inbox.length}<button class="btn sm" data-dnext="-1" ${qi > 0 ? '' : 'disabled'}>Previous</button><button class="btn sm" data-dnext="1" ${qi < inbox.length - 1 ? '' : 'disabled'}>Next</button></span>` : ''}</div>
   <div class="rvhead"><div><h1>${esc(doc.file)}</h1><p>${doc.id} · ${esc(doc.src)} · ${dt(doc.t)} · ${doc.tag.on ? `received against ${TAG_ON[doc.tag.on][0].toLowerCase()} ${doc.tag.no}` : 'not tagged to a policy, claim or proposal yet'}</p></div><div class="rvtags">${doc.st === 'filed' ? `<span class="pill green">Filed as ${esc(ty.n)}</span>` : `<span class="pill ${DWHY[doc.why][1]}">${DWHY[doc.why][0]}</span><span class="pill grey">AI guess: ${esc(DTYPE[doc.guess].n)} · ${Math.round(doc.conf * 100)}%</span>`}</div></div>
+  ${goBar('d:' + doc.id)}
   <div class="dws">
     <div class="card"><div class="card-h"><h3>Document</h3><small><span class="seg sm">${[[1, 'Fit'], [1.35, '135%'], [1.7, '170%']].map(z => `<button data-dzoom="${z[0]}" aria-pressed="${DM.zoom === z[0]}">${z[1]}</button>`).join('')}</span></small></div>
       <div class="dview ${DM.arm ? 'arming' : ''}"><div class="dpage ${L.cls}" id="dpage" style="width:${DM.zoom * 100}%;aspect-ratio:${1 / L.ar}">${page}<div class="dov" id="dov">${Object.entries(doc.boxes).map(([k, b]) => `<div class="dbx ${DM.arm === k ? 'on' : ''}" style="left:${b.x * 100}%;top:${b.y * 100}%;width:${b.w * 100}%;height:${b.h * 100}%"><span>${esc(ty ? (ty.f.find(f => f[0] === k) || [0, k])[1] : k)}</span></div>`).join('')}<div class="dbx live" id="dlive" hidden></div></div></div></div>
@@ -5488,8 +5507,8 @@ document.addEventListener('click', ev => {
   if ((x = c('[data-drst]')) && S.page === 'dreg') { S.drst = x.dataset.drst; S.pg = 0; return render(); }
   if ((x = c('tr[data-dreg]'))) { const id = x.dataset.dreg, inbox = DOCS.find(d => d.id === id); if (inbox) { DM.arm = null; DM.zoom = 1; DM.tmplMsg = ''; DM.tagEdit = false; return go('ddoc', { did: id }); } return dRegOpen(id); }
   if (c('[data-dtag]') && P && P.k === 'dreg') { const d = DREG.find(y => y.id === P.i), tg = tagSave(''); if (!tg) return; d.tag = tg; d.st = 'filed'; toast(`Tagged to ${TAG_ON[tg.on][0].toLowerCase()} ${tg.no} and filed.`); render(); return dRegOpen(d.id); }
-  if ((x = c('[data-dregsr]'))) { const id = x.dataset.dregsr; closePanel(); return go('slist', { sq: 'all', sage: '' }) || setTimeout(() => openS(id), 50); }
-  if ((x = c('[data-dregj]'))) { const j = +x.dataset.dregj; closePanel(); return openJ(j); }
+  if ((x = c('[data-dregsr]'))) return goKey('s:' + x.dataset.dregsr);
+  if ((x = c('[data-dregj]'))) return goKey('j:' + x.dataset.dregj);
   if ((x = c('[data-dregrule]'))) { closePanel(); RU.dk = x.dataset.dregrule; RU.dtab = 'keys'; return go('rdoc'); }
   if ((x = c('tr[data-doc]'))) { DM.tagEdit = false; DM.arm = null; DM.zoom = 1; DM.tmplMsg = ''; return go('ddoc', { did: x.dataset.doc }); }
   if (S.page !== 'ddoc') return;
@@ -6145,7 +6164,7 @@ function hbars(rows, o = {}) { const mx = Math.max(1, ...rows.map(r => r[1])), f
 // one whole split into parts, with status colours that always carry an icon and a label
 function segbar(parts) { const tot = parts.reduce((a, p) => a + p[1], 0) || 1; return `<div class="sgb">${parts.filter(p => p[1]).map(p => `<i style="flex:${p[1]};background:${p[2]}" data-tip="${ESC_T(p[0] + '\n' + fmt(p[1]) + ' · ' + pct(p[1], tot, 0))}" tabindex="0"></i>`).join('')}</div><div class="sgl">${parts.map(p => `<span><em>${p[3] || ''}</em>${esc(p[0])} <b>${fmt(p[1])}</b> <small>${pct(p[1], tot, 0)}</small></span>`).join('')}</div>`; }
 const kpiT = (label, value, sub, delta) => `<div class="kpi"><small>${label}</small><b>${value}</b><em>${delta != null ? delta + ' ' : ''}${sub || ''}</em></div>`;
-const deltaTxt = (now, prev, goodUp = true, vs = 'vs before') => { if (prev == null || !isFinite(prev) || prev === 0) return ''; const d = (now - prev) / prev, up = d >= 0, good = up === goodUp; return `<span class="dlt ${Math.abs(d) < .005 ? '' : good ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}% ${vs}</span>`; };
+const deltaTxt = (now, prev, goodUp = true, vs = 'vs before') => { if (prev == null || !isFinite(prev) || prev === 0 || Math.abs(prev) < Math.abs(now) / 20) return ''; const d = (now - prev) / prev, up = d >= 0, good = up === goodUp; return `<span class="dlt ${Math.abs(d) < .005 ? '' : good ? 'up' : 'dn'}">${up ? '▲' : '▼'} ${Math.abs(d * 100).toFixed(1)}% ${vs}</span>`; };
 
 function dashRender() {
   const w0 = W(), openMode = S.tf === 'open', w = openMode ? W30() : w0, pw = w.prev ? { from: w.from - w.prev, to: w.to - w.prev } : null, now = Date.now();
@@ -6382,7 +6401,7 @@ const MAILCTX = {
     const status = c.open === 'pending' ? `To finish it, we still need: ${(c.missing || []).join(', ').toLowerCase()}. You can upload it on the link we sent.` : c.open === 'approve' ? 'It is with our team for a final check. We will update you within 2 working days.' : c.refund && !c.refund.utr ? `Your refund of ${inr(c.refund.amt)} has been started and should reach your account in 3 to 5 working days.` : done ? `This is done, and the updated document has been sent to you.` : 'We are working on it and will update you soon.';
     return { to: p.name, email: p.email, subject: `Your request ${c.id}: ${c.type === 'end' ? c.it.n : 'Cancellation'}`, facts: { first, pol: c.pol, id: c.id, amt, done, ruleDays: 7 }, draft: `Dear ${first},\n\nThank you for writing to us about the ${want} on policy ${c.pol}. ${status}\n\nReference: ${c.id}\n\nRegards,\nNxSure Customer Care`, onSend: (sub, body) => { c.manual = c.manual || []; c.manual.push({ t: Date.now(), kind: 'Email reply by Ops', ch: 'em', tpl: sub, sent: Date.now(), deliv: Date.now() + 4 * SEC, read: null, click: null, fail: null }); c.log.push({ t: Date.now(), txt: `Email reply sent: "${sub}"` }); c.cm = null; if (S.page === 'appr') render(); else if (P && P.k === 's') openS(c.id); } }; },
   g: id => { const g = GV.list.find(x => x.id === id), p = sperson(g.seed), first = p.name.split(' ')[0];
-    return { to: p.name, email: p.email, subject: `Your complaint ${g.id}: ${g.rs.n}`, facts: { first, pol: g.pol, id: g.id, amt: g.amt || null, done: !!g.closedAt, ruleDays: 3 }, draft: `Dear ${first},\n\nThank you for telling us about this. We are sorry for the trouble with ${g.rs.n.toLowerCase()} on policy ${g.pol}. ${g.resAt ? gResText(g, g.outcome) : `${GTEAM[g.team][0]} is looking into it and we will reply with a resolution within 3 days of your complaint.`}\n\nReference: ${g.id}\n\nRegards,\nNxSure Grievance Desk`, onSend: (sub, body) => { g.cm.push({ t: Date.now(), msg: sub, ch: 'Email', st: 'Sent' }); g.log.push({ t: Date.now(), txt: `Email reply sent: "${sub}"` }); if (P && P.k === 'g') openG(g.id); } }; },
+    return { to: p.name, email: p.email, subject: `Your complaint ${g.id}: ${g.rs.n}`, facts: { first, pol: g.pol, id: g.id, amt: g.amt || null, done: !!g.closedAt, ruleDays: 3 }, draft: `Dear ${first},\n\nThank you for telling us about this. We are sorry for the trouble with ${g.rs.n.toLowerCase()} on ${/^PR-/.test(g.pol) ? 'proposal' : 'policy'} ${g.pol}. ${g.resAt ? gResText(g, g.outcome) : `${GTEAM[g.team][0]} is looking into it and we will reply with a resolution within 3 days of your complaint.`}\n\nReference: ${g.id}\n\nRegards,\nNxSure Grievance Desk`, onSend: (sub, body) => { g.cm.push({ t: Date.now(), msg: sub, ch: 'Email', st: 'Sent' }); g.log.push({ t: Date.now(), txt: `Email reply sent: "${sub}"` }); if (P && P.k === 'g') openG(g.id); } }; },
 };
 
 /* ============ global search: anything, on every screen ============ */
@@ -6426,7 +6445,10 @@ function gsFind(q) {
   out.sort((a, b) => b[0] - a[0]); return out.map(x => x[1]);
 }
 function gsOpen(key) {
-  const [k, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)]; S.hist = []; closePanel(); $('#gsR').classList.remove('on'); $('#gsQ').blur();
+  const k = key.slice(0, key.indexOf(':')); $('#gsR').classList.remove('on'); $('#gsQ').blur(); if (k === 'j') S.tf = 'd30'; return goKey(key, { root: S.page !== 'srch' });
+}
+function gsOpen0(key) {
+  const [k, id] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
   if (k === 'c') { CC.view = 'cust'; CC.cuv = +id; CC.pol = 0; Object.assign(S, { page: 'cc', pg: 0 }); return render(); }
   if (k === 'j') { Object.assign(S, { page: 'home', pg: 0, tf: 'd30' }); syncTf(); render(); return openJ(+id); }
   if (k === 's') { const c = SV.cases.find(x => x.id === id); S.sv = c.type; Object.assign(S, { page: 'shome', pg: 0 }); render(); return openS(id); }
@@ -6468,7 +6490,7 @@ document.addEventListener('click', ev => {
   if ((x = c('[data-gscope]'))) { GS.scope = x.dataset.gscope; gsSync(); if ($('#gsQ').value.trim().length >= 2) gsDrop(); $('#gsQ').focus(); return; }
   if (c('[data-gsqall]')) { S.qs = ''; return render(); }
   if ((x = c('[data-reo]'))) { const [k, id, tag] = x.dataset.reo.split('|'); REO[k](id, tag); render(); if (P) { const ctx = P; ({ t: openT, s: openS, g: openG, f: openF })[ctx.k] && ({ t: openT, s: openS, g: openG, f: openF })[ctx.k](ctx.i); } return; }
-  if ((x = c('[data-tfail]'))) return openF(+x.dataset.tfail);
+  if ((x = c('[data-tfail]'))) return x.closest('#panel') ? goKey('f:' + x.dataset.tfail) : openF(+x.dataset.tfail);
   if ((x = c('[data-mailto]'))) { const [k, id] = x.dataset.mailto.split(':'); return openMail(MAILCTX[k](id)); }
   if ((x = c('[data-mail]'))) return mailAct(x.dataset.mail);
   if (t.id === 'mailov') return mailAct('close');
@@ -6506,7 +6528,7 @@ function aiLog(k) {
   const out = [], add = (kk, t, id, attr, inp, res, over) => out.push({ k: kk, t, id, attr, inp, res, over });
   if (!k || k === 'intent') SV.cases.filter(c => c.intent !== 'form' && c.intent !== 'fail' && c.conf).slice(0, 400).forEach(c => add('intent', c.t, c.id, `data-ccsr="${c.id}"`, `Message by ${SCHK[c.ch].n}, policy ${c.pol}`, `${c.modelRead || (c.type === 'end' ? c.it.n : 'Cancellation: ' + c.rs.n)} · ${Math.round(c.conf * 100)}%`, c.iout === 'corrected' ? `Corrected by Ops to ${c.type === 'end' ? c.it.n : c.rs.n}` : c.iout === 'query' ? 'Customer or Ops said it was a question' : ''));
   if (!k || k === 'ret') SV.cases.filter(c => c.ret && c.ret.out).slice(0, 200).forEach(c => add('ret', c.ret.at || (c.ev.filter(e => e.k === 'ret').pop() || c).t, c.id, `data-ccsr="${c.id}"`, `Cancellation of ${c.pol}. Offer: ${c.rs.offer}`, c.ret.out, ''));
-  if (!k || k === 'grv') GV.list.filter(g => g.tagAt && g.tagBy !== 'sys').slice(0, 300).forEach(g => add('grv', g.tagAt, g.id, `data-ccgr="${g.id}"`, `Complaint by ${GSRCK[g.src].n.toLowerCase()}, policy ${g.pol}`, `${g.tagBy === 'ops' ? 'Reason unclear' : g.rs.n} · ${Math.round(g.conf * 100)}%`, g.tagBy === 'ops' ? `Tagged by the desk as ${g.rs.n}` : ''));
+  if (!k || k === 'grv') GV.list.filter(g => g.tagAt && g.tagBy !== 'sys').slice(0, 300).forEach(g => add('grv', g.tagAt, g.id, `data-ccgr="${g.id}"`, `Complaint by ${GSRCK[g.src].n.toLowerCase()}, ${/^PR-/.test(g.pol) ? 'proposal' : 'policy'} ${g.pol}`, `${g.tagBy === 'ops' ? 'Reason unclear' : g.rs.n} · ${Math.round(g.conf * 100)}%`, g.tagBy === 'ops' ? `Tagged by the desk as ${g.rs.n}` : ''));
   if (!k || k === 'photo' || k === 'claim') CLM.list.forEach(c => { if (k !== 'claim' && c.photoAt) add('photo', c.photoAt, c.id, `data-clmgo="${c.id}"`, `${c.photos} photos of ${c.veh}`, c.photoOk ? `Damage matches the story · ${c.photoPct}%` : `Not clear · ${c.photoPct}%`, c.photoOk ? '' : 'A claims handler looked at the photos'); });
   return out.sort((a, b) => b.t - a.t);
 }
@@ -6717,7 +6739,7 @@ function openC(id) {
   if (c.st === 'police') act = '<button class="btn pri" data-ca="nontrace">Police final report received</button><button class="btn" data-ca="update">Send the customer an update</button>';
   if (c.st === 'repair') act = '<button class="btn pri" data-ca="repaired">Repair done, bill matches</button><button class="btn" data-ca="more">Garage found more damage</button>';
   if (c.st === 'pay') act = '<button class="btn pri" data-ca="pay">Pay now</button>';
-  const chk = [['Premium received before cover started', 1], ['Policy in force on the date of the accident', 1], ['Vehicle matches the policy', 1], [c.f.notCovered ? 'Own damage was bought' : 'The section was bought', !c.f.notCovered], ['Driving licence was valid', !c.f.breach], c.photos ? ['Photos match the story', c.photoOk] : null, c.f.pucExpired ? ['Pollution certificate had expired: ignored for the decision', 1] : null].filter(Boolean);
+  const chk = [['Premium received before cover started', 1], ['Policy in force on the date of the accident', 1], ['Vehicle matches the policy', 1], [c.f.notCovered ? 'Own damage was bought' : 'The section was bought', !c.f.notCovered], ['Driving licence was valid', !c.f.breach], c.photos ? [c.photoOk ? 'Photos match the story' : ['adm', 'assess'].includes(c.st) ? 'Photos do not clearly match the story: a person looks' : 'Photos were not clear to the AI: a person looked at them', c.photoOk || !['adm', 'assess'].includes(c.st)] : null, c.f.pucExpired ? ['Pollution certificate had expired: ignored for the decision', 1] : null].filter(Boolean);
   const money = c.k === 'pa' ? `<div class="sec"><h4>Amount</h4><p class="why" style="margin:0">The owner’s accident cover is ${inr(LIM.pa)}. The scale pays ${c.f.death ? '100% for death' : '50% for one limb or one eye'}: <b>${inr(cPay(c))}</b>, to the nominee after identity and bank checks.</p></div>`
     : c.k === 'tl' || c.k === 'theft' ? (l => `<div class="sec"><h4>Amount</h4><table class="tbl cmx"><tbody><tr><td>Insured value (IDV), not reopened</td><td class="num">${inr(c.idv)}</td></tr><tr><td>Less compulsory deductible</td><td class="num">− ${inr(c.ded)}</td></tr>${c.keepW ? `<tr><td>Less wreck value, from competing quotes; the customer keeps it</td><td class="num">− ${inr(c.wreck)}</td></tr>` : ''}<tr><td>To the financier first</td><td class="num">${inr(l.financier)}</td></tr><tr><td><b>To the customer</b></td><td class="num"><b>${inr(l.customer)}</b></td></tr></tbody></table>${l.consent ? '<p class="note late">The payment is below the loan: the financier must agree in writing first.</p>' : ''}<p class="note">No fresh depreciation. Third-party cover ends only when the registration is cancelled or other cover exists.</p></div>`)(cLoss(c))
     : c.k === 'tp' ? `<div class="sec"><h4>Third-party dates</h4>${(x => `<dl class="kv"><dt>Officer by</dt><dd>${dstr(x.officer)} · ${c.officer || 'not named yet'}</dd><dt>Own target</dt><dd>${dstr(x.target)}</dd><dt>Offer or reasons</dt><dd>${dstr(x.offer)}, 30 days from the earliest report</dd><dt>Court alerts</dt><dd>15, 7 and 2 days before a hearing</dd></dl>`)(RULEFN.tpDates({ first: c.t }))}</div>`
@@ -6725,7 +6747,7 @@ function openC(id) {
     : (a => `<div class="sec"><h4>Amount, line by line</h4><table class="tbl cmx"><thead><tr><th>Part</th><th>Price</th><th>Depreciation</th></tr></thead><tbody>${a.lines.map(l => `<tr><td>${esc(l.n)}<span class="sub">${esc(l.note)}</span></td><td>${inr(l.amt)}</td><td>${l.dep ? '− ' + inr(l.dep) : 'nil'}</td></tr>`).join('')}<tr><td>Labour and paint</td><td>${inr(a.labour)}</td><td>nil</td></tr></tbody></table><dl class="kv" style="margin-top:10px"><dt>Parts and labour</dt><dd>${inr(a.parts + a.labour)}</dd><dt>Depreciation</dt><dd>− ${inr(a.dep)}</dd><dt>Deductible</dt><dd>− ${inr(a.deductible)}</dd><dt>Old parts</dt><dd>${inr(0)}: NxSure takes them, nothing is deducted</dd><dt>We pay</dt><dd><b>${inr(a.pay)}</b></dd><dt>Customer pays</dt><dd>${inr(a.customer)}</dd></dl></div>`)(cAmt(c));
   panel(`<div><h2>${CLK[c.k]} claim</h2><small>${c.id} · ${c.src} · ${dt(c.t)}</small><div class="tags"><span class="pill ${s[1]}">${s[0]}</span>${late ? '<span class="pill red">Past the date</span>' : ''}${c.f.flag ? '<span class="pill amber">Needs a second look</span>' : ''}</div></div>`,
     `<dl class="kv"><dt>Customer</dt><dd>${esc(p.name)} · ${p.mob}</dd><dt>Vehicle</dt><dd>${c.veh}, ${c.age} year${c.age === 1 ? '' : 's'} · ${c.pol}</dd><dt>What happened</dt><dd>${esc(c.what)}</dd>${c.est ? `<dt>Estimate</dt><dd>${inr(c.est)} · ${esc(c.gar)}</dd>` : ''}<dt>With</dt><dd>${esc(who)}</dd>${d ? `<dt>Next date</dt><dd class="${late ? 'late' : ''}">${dstr(d.at)}<br><small class="mute">${d.txt}</small></dd>` : ''}</dl>
-    <div class="sec act"><h4>What the rules say</h4><p class="why" style="margin:0 0 6px">${esc(q.why || 'Every check passes.')}</p><p style="margin:0">${ruleTags(q.rules)}</p></div>
+    <div class="sec act"><h4>What the rules say</h4><p class="why" style="margin:0 0 6px">${esc(q.why || (c.photos && !c.photoOk && ['adm', 'assess'].includes(c.st) ? 'The photo check was not sure, so a claims handler looks at the photos and decides.' : 'Every check passes.'))}</p><p style="margin:0">${ruleTags(q.rules)}</p></div>
     ${c.missing ? `<div class="sec"><h4>Papers still needed</h4><p class="why" style="margin:0">${esc(c.missing.join(', '))}. A missing paper never closes a claim: reminder on day 2, a claims handler on day 5.</p></div>` : ''}
     ${c.rej && c.st === 'second' ? `<div class="sec"><h4>Rejection proposed</h4><dl class="kv"><dt>Proposed by</dt><dd>${esc(c.rej.by)}, ${dt(c.rej.at)}</dd><dt>Reason</dt><dd>${esc(c.rej.why)}</dd><dt>Policy wording</dt><dd>${esc(CLCL[c.rej.why])}</dd><dt>Customer said</dt><dd>${esc(c.rej.said)}</dd><dt>Decides</dt><dd>${CLMGR}, Claims manager</dd></dl></div>` : ''}
     ${c.st === 'rejected' ? `<div class="sec"><h4>Letter sent</h4><div class="msgbox" style="white-space:pre-line">${esc(cLetter(c))}</div></div>` : ''}
@@ -6822,23 +6844,11 @@ document.addEventListener('click', ev => {
 });
 
 /* ============ option form in the purchase journey (PRO-04, QUO-01, QUO-02, QUO-04) ============ */
-function optForm(j) {
-  const r = RNG(j * 31 + 77), bike = PK[JP[j]] === 'bike', isNew = r() < .22, odY = isNew || r() < .82, term = RULEFN.tpTerm({ kind: bike ? 'bike' : 'car' });
-  const tp = isNew ? (bike ? 3851 : 10640) : bike ? 714 : 3416, od = bike ? Math.round(btw(r, 420, 1900)) : Math.round(btw(r, 3600, 15800)), held = r() < .18;
-  return { isNew, term, rows: [
-    ['1', 'Third-party cover', isNew ? `${term.years} years, needed by law` : '1 year, needed by law', 'Yes', inr(tp)],
-    ['2', 'Occupant liability', 'driver and people in the vehicle', r() < .7 ? 'Yes' : 'No', inr(bike ? 50 : 100)],
-    ['3', 'Owner’s personal accident', `${inr(LIM.pa)}, needed by law`, held ? 'Already held: insurer, number and expiry declared' : 'Yes', held ? inr(0) : inr(bike ? 225 : 275)],
-    ['4', 'Own damage', 'accident, theft, fire, flood', odY ? 'Yes' : 'No', inr(od)],
-    ['', 'Zero depreciation', 'add-on to section 4', odY && r() < .5 ? 'Yes' : 'No', inr(Math.round(od * .22))],
-    ['', 'Roadside assistance', 'add-on', r() < .6 ? 'Yes' : 'No', inr(bike ? 79 : 199)],
-  ] };
-}
 function optSec(j) {
   if (PK[JP[j]] === 'health') return ''; const at = PT[j * NS + SI.opt]; if (isNaN(PT[j * NS + SI.uw])) return '';
   const o = optForm(j), done = !isNaN(at);
   return `<div class="sec"><h4>Option form</h4>${done ? `<p class="why" style="margin:0 0 8px">Answered by the customer on their own phone on ${dt(at)}, after the Customer Information Sheet and before the consent OTP. The policy pack carries a copy.</p>
-    <table class="tbl cmx"><thead><tr><th>Section</th><th>Customer chose</th><th>Price before GST</th></tr></thead><tbody>${o.rows.map(x => `<tr><td>${x[0] ? x[0] + '. ' : ''}${x[1]}<span class="sub">${x[2]}</span></td><td>${x[3] === 'No' ? '<span class="pill grey">No</span>' : x[3] === 'Yes' ? '<span class="pill green">Yes</span>' : esc(x[3])}</td><td>${x[4]}</td></tr>`).join('')}</tbody></table><p class="note">${o.isNew ? `New vehicle: ${o.term.why} ` : ''}Every option needs a yes or a no. Nothing is ticked in advance. Prices are samples.</p>` : '<p class="note" style="margin:0">Waiting for the customer to answer the option form on their own phone. No consent OTP goes out before it.</p>'}</div>`;
+    ${optTable(o.rows, o.q)}<p class="note">${o.isNew ? `New vehicle: ${o.term.why} ` : ''}Every option needs a yes or a no. Nothing is ticked in advance. Prices are samples.</p>` : '<p class="note" style="margin:0">Waiting for the customer to answer the option form on their own phone. No consent OTP goes out before it.</p>'}</div>`;
 }
 
 /* ============ renewals ============ */
@@ -7012,6 +7022,352 @@ document.addEventListener('click', ev => {
 });
 // steps that were switched off on an earlier visit stay off
 Object.keys(AIS).forEach(k => { if (!aiOn(k)) aiEffect(k, T0); });
+
+/* ============ every ticket opens where its work is, and every quote, proposal and policy shows what was submitted ============ */
+// sample details behind each number: the same number always gives the same details, on every screen
+const VSPEC = [['Maruti Swift', 1197, 5, 749000], ['Hyundai i20', 1197, 5, 860000], ['Tata Nexon', 1199, 5, 1010000], ['Maruti Baleno', 1197, 5, 799000], ['Hyundai Creta', 1497, 5, 1395000], ['Honda City ZX', 1497, 5, 0], ['Honda City', 1498, 5, 1285000], ['Tata Punch', 1199, 5, 789000], ['Honda Amaze', 1199, 5, 855000], ['Kia Sonet', 1197, 5, 899000], ['Maruti Alto', 796, 5, 0], ['Hyundai Santro', 1086, 5, 0], ['Maruti Wagon R', 1061, 5, 0], ['Tata Indica', 1405, 5, 0], ['Toyota Fortuner', 2694, 7, 3590000],
+  ['Honda Activa', 109, 2, 82000], ['Hero Splendor', 97, 2, 79000], ['Bajaj Pulsar', 149, 2, 118000], ['TVS Apache', 159, 2, 129000], ['Royal Enfield Classic', 349, 2, 199000], ['TVS Jupiter', 113, 2, 84000], ['Hero Honda', 97, 2, 0], ['Bajaj Discover', 124, 2, 0], ['TVS Victor', 109, 2, 0], ['Royal Enfield Interceptor', 648, 2, 331000]];
+const VPICK = { car: ['Maruti Swift VXi', 'Hyundai i20 Sportz', 'Tata Nexon XM', 'Maruti Baleno Delta', 'Hyundai Creta S', 'Honda City V'], bike: ['Honda Activa 6G', 'Hero Splendor Plus', 'Bajaj Pulsar 150', 'TVS Jupiter', 'Royal Enfield Classic 350'] };
+const vspec = (n, bike) => VSPEC.find(v => n.startsWith(v[0])) || (bike ? [n, 110, 2, 85000] : [n, 1197, 5, 820000]);
+// third-party prices set by the government: one year, and the long first term for a new vehicle
+const tpPrice = (cc, bike, isNew) => bike ? (cc <= 75 ? [538, 2901] : cc <= 150 ? [714, 3851] : cc <= 350 ? [1366, 7365] : [2804, 15117])[+isNew] : (cc <= 1000 ? [2094, 6521] : cc <= 1500 ? [3416, 10640] : [7897, 24596])[+isNew];
+const NCBS = [0, 20, 25, 35, 45, 50], VDEP = [.05, .2, .3, .4, .5];
+const SAMPLE_F = new Set(['Neha', 'Ritu', 'Pooja', 'Kavya', 'Meena', 'Shreya', 'Lakshmi', 'Asha', 'Zoya', 'Priya']);
+const pinOf = p => (String(p.addr || '').match(/\d{6}$/) || [p.pin || ''])[0];
+// one motor vehicle: o.why is the reason it went to the underwriter, if it did
+function motorF(o) {
+  const r = RNG((o.seed * 7 + 41) >>> 0), bike = o.bike, k = bike ? 'bike' : 'car', now = new Date(o.at).getFullYear();
+  const model = o.model || (o.why === 'IDV' ? (bike ? 'Royal Enfield Interceptor 650' : 'Toyota Fortuner 4x2') : pick(r, VPICK[k])), v = vspec(model, bike), a0 = Math.max(1 + Math.floor(r() * 8), o.ncb ? NCBS.indexOf(o.ncb) + 1 : 1);
+  const age = o.age != null ? o.age : o.yr ? now - o.yr : o.isNew ? 0 : o.why === 'IDV' ? 1 + (a0 % 3) : a0, yr = o.yr || now - age;
+  const price = v[3] || (bike ? 62000 : 420000), left = age < 5 ? 1 - VDEP[age] : .5 * Math.pow(.9, age - 5), grid = Math.round(price * left / 500) * 500, idv = o.idv || Math.max(bike ? 9000 : 45000, o.why === 'IDV' ? Math.round(grid * 1.12 / 500) * 500 : grid);
+  const x = r(), y = r(), lapse = o.lapse || 0, step = Math.min(5, Math.max(0, age - 1)); let ncb = o.ncb != null ? o.ncb : o.isNew ? 0 : o.why === 'CLAIMS' || lapse > LIM.ncbDays ? 0 : o.why === 'PREVNCB' ? pick(r, [35, 45, 50]) : NCBS[Math.min(step, Math.floor(x * 6))];
+  const prevEnd = o.isNew ? null : lapse ? sod(o.at) - lapse * DAY : sod(o.at) + Math.floor(y * 24) * DAY, ab = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  return { bike, isNew: !!o.isNew, model, cc: v[1], seats: v[2], fuel: v[1] > 2000 ? 'Diesel' : r() < .3 && model.startsWith('Maruti') ? 'Petrol/CNG' : 'Petrol', yr, age, reg: o.reg, vin: o.vin || 'MA3' + Array.from({ length: 14 }, () => ab[Math.floor(r() * ab.length)]).join(''), eng: o.eng || (bike ? 'JA' : 'K12M') + (1000000 + Math.floor(r() * 8999999)),
+    regOn: new Date(yr, 1 + Math.floor(r() * 8), 1 + Math.floor(r() * 27)).getTime(), idv, grid, ncb, lapse, prevEnd, prevIns: pick(r, ['Sunrise General Insurance', 'Harbour General Insurance', 'Northstar General Insurance']), prevNo: 'P/' + (2100 + Math.floor(r() * 899)) + '/' + (100000 + Math.floor(r() * 899999)), claims: o.why === 'CLAIMS' ? 1 + Math.floor(r() * 2) : o.claims || 0, loan: r() < (o.isNew ? .7 : .3) ? pick(r, ['Western Bank Ltd', 'Coastal Co-operative Bank', 'Union City Bank']) : '' };
+}
+// who is insured on a health policy
+function healthF(o) {
+  const r = RNG((o.seed * 11 + 5) >>> 0), W = o.why, last = o.who.name.split(' ')[1], y0 = new Date(o.at).getFullYear();
+  const si = o.si || (W === 'SI25' ? pick(r, [3000000, 5000000]) : pick(r, [500000, 1000000, 1000000, 1500000, 2500000])), a0 = o.age != null ? o.age : W === 'AGE46' ? 46 + Math.floor(r() * 15) : 24 + Math.floor(r() * 21);
+  const txt = (o.members || '').toLowerCase(), kids = o.members ? (/child|son|daughter/.test(txt) ? 1 : 0) : Math.floor(r() * 2.4), sp = o.members ? /spouse|wife|husband/.test(txt) : r() < .66, fam = [['Self', o.who.name, a0]];
+  if (sp || (kids && !o.members)) fam.push(['Spouse', pick(r, FIRST.filter(n => SAMPLE_F.has(n) !== SAMPLE_F.has(o.who.name.split(' ')[0]))) + ' ' + last, Math.max(22, Math.min(W === 'AGE46' ? 60 : 45, a0 - 3 + Math.floor(r() * 5)))]);
+  for (let i = 0; i < kids; i++) { const girl = o.members ? !/son/.test(txt) : r() < .5; fam.push([girl ? 'Daughter' : 'Son', pick(r, FIRST.filter(n => SAMPLE_F.has(n) === girl && !fam.some(z => z[1].startsWith(n)))) + ' ' + last, Math.max(1, Math.min(20, a0 - 26 - i * 3))]); }
+  const sick = W === 'PED' ? Math.min(fam.length - 1, r() < .7 ? 0 : 1) : -1, ill = pick(r, [['High blood pressure', 'Telmisartan 40 mg'], ['Type 2 diabetes', 'Metformin 500 mg'], ['Underactive thyroid', 'Thyroxine 50 mcg'], ['Asthma', 'Inhaler when needed']]);
+  const mem = fam.map((m, i) => { const kid = i > 1 || /Son|Daughter/.test(m[0]), h = kid ? 80 + m[2] * 5 : Math.round(btw(r, 154, 180)), bmi = kid ? btw(r, 15, 19) : W === 'BMI' && i === 0 ? btw(r, 33, 38) : btw(r, 20, 26.5), kg = Math.round(bmi * h * h / 10000); return { rel: m[0], name: m[1], age: m[2], dob: i ? new Date(y0 - m[2], Math.floor(r() * 11), 1 + Math.floor(r() * 27)).getTime() : null, h, kg, bmi: Math.round(kg / (h * h / 10000) * 10) / 10, ill: i === sick ? ill[0] : '', since: y0 - 1 - Math.floor(r() * 6), med: i === sick ? ill[1] : '', smoke: !kid && r() < .06 }; });
+  return { si, mem, type: mem.length > 1 ? 'Family floater' : 'Individual', cash: r() < .45, rent: r() < .6, old: Math.max(...mem.map(m => m.age)) };
+}
+// the person behind a number: details that the list screens do not show
+function extraF(seed, name, at, age) {
+  const r = RNG((seed * 5 + 29) >>> 0), fem = SAMPLE_F.has(name.split(' ')[0]), last = name.split(' ')[1], a = age || 24 + Math.floor(r() * 32), rel = r() < .6 ? 'spouse' : pick(r, ['mother', 'father']), nf = rel === 'spouse' ? !fem : rel === 'mother';
+  const b = new Date(new Date(at).getFullYear() - a, Math.floor(r() * 11), 1 + Math.floor(r() * 27));
+  return { dob: dfull(b.getTime()), age: a, gender: fem ? 'Female' : 'Male', pan: 'XXXXX' + (1000 + Math.floor(r() * 8999)) + 'X', ckyc: 'XXXXXXXXXX' + (1000 + Math.floor(r() * 8999)), job: pick(r, ['Salaried', 'Salaried', 'Self-employed', 'Business owner', 'Retired', 'Homemaker'].slice(0, a > 55 ? 6 : 4)), nom: pick(r, FIRST.filter(n => SAMPLE_F.has(n) === nf)) + ' ' + last + ' (' + rel + ')', mode: pick(r, ['UPI', 'UPI', 'UPI', 'Card', 'Net banking']), ref: Math.floor(btw(r, 1e11, 9e11)) };
+}
+/* ---- journeys: facts, choices and price ---- */
+const JFM = new Map(); let FBYJ = null, JTOT = null, PREVJ = null;
+const failsOf = j => { if (!FBYJ) { FBYJ = new Map(); F.forEach(f => { const a = FBYJ.get(f.j); if (a) a.push(f); else FBYJ.set(f.j, [f]); }); } return FBYJ.get(j) || []; };
+function jf(j) {
+  let o = JFM.get(j); if (o) return o;
+  const p = PK[JP[j]], who = person(j), u = UJ.get(j) || null, why = u ? u.rc : '', at = JT[j]; o = { j, p, who, u, why, at };
+  if (p === 'health') { o.h = healthF({ seed: j, at, who, why }); o.x = extraF(j, who.name, at, o.h.mem[0].age); }
+  else {
+    if (!PREVJ) PREVJ = new Set(DREG.filter(d => d.j != null && d.ty === 'prev').map(d => d.j));
+    const r = RNG(j * 31 + 77), used = ['BREAKIN', 'CLAIMS', 'PREVNCB', 'OLD15'].includes(why) || PREVJ.has(j) || failsOf(j).some(f => ['REG_NOT_FOUND', 'PREV_MISMATCH', 'VAHAN_TO'].includes(f.code)), pi = isPI(u) ? piOf(u) : null, isNew = r() < .22 && !used;
+    o.m = motorF({ seed: j, at, bike: p === 'bike', reg: who.reg, isNew, why, model: pi && pi.model, yr: pi && pi.yr, vin: pi && pi.vin, eng: pi && pi.eng, lapse: pi ? pi.lapse : 0 });
+    o.ch = { od: isNew || !!why || r() < .82, ol: r() < .7, held: r() < .18, zd: r() < .5, rs: r() < .6 }; if (!o.ch.od) o.ch.zd = false;
+    o.x = extraF(j, who.name, at);
+  }
+  if (JFM.size > 3000) JFM.clear(); JFM.set(j, o); return o;
+}
+// the price, built from the choices, so that the lines always add up to the premium
+function motorPrice(m, ch) {
+  const b = m.bike, tp = tpPrice(m.cc, b, m.isNew), gross = Math.round(m.idv * (b ? .017 : .016)), od = Math.round(gross * (1 - m.ncb / 100)), pa = b ? 225 : 275, zd = Math.round(od * .22), yes = [tp, ch.ol ? (b ? 50 : 100) : 0, ch.held ? 0 : pa, ch.od ? od : 0, ch.zd ? zd : 0, ch.rs ? (b ? 79 : 199) : 0], net = yes.reduce((a, x) => a + x, 0), gst = Math.round(net * .18);
+  return { tp, gross, od, pa, zd, net, gst, total: net + gst };
+}
+function healthPrice(h, load) {
+  const base = Math.round((h.si <= 500000 ? 6500 : h.si <= 1000000 ? 8200 : h.si <= 1500000 ? 9300 : h.si <= 2500000 ? 10800 : 14500) * (h.old <= 35 ? 1 : h.old <= 45 ? 1.35 : 2.1) * h.mem.reduce((a, m) => a + (m.rel === 'Self' ? 1 : m.rel === 'Spouse' ? .55 : .3), 0)), rent = Math.round(base * .06), cash = Math.round(base * .04), ld = load ? Math.round(base * .25) : 0;
+  return { base, rent, cash, ld, total: base + ld + (h.rent ? rent : 0) + (h.cash ? cash : 0) };
+}
+const upLoad = u => !!u && u.state === 'changes' && /loading/.test(u.out || '');
+function jPrice(j) { const o = jf(j); return o.pr || (o.pr = o.p === 'health' ? healthPrice(o.h, upLoad(o.u)) : motorPrice(o.m, o.ch)); }
+function jTotal(j) { if (!JTOT) JTOT = new Map(); let t = JTOT.get(j); if (t == null) { t = jPrice(j).total; JTOT.set(j, t); } return t; }
+// kept for the option form section in the journey panel
+function optForm(j) {
+  const o = jf(j), m = o.m, c = o.ch, q = jPrice(j), term = RULEFN.tpTerm({ kind: m.bike ? 'bike' : 'car' });
+  return { isNew: m.isNew, term, q, rows: optRows(m, c, q, term.years) };
+}
+function optRows(m, c, q, years) {
+  const yn = v => v ? 'Yes' : 'No';
+  return [['1', 'Third-party cover', m.isNew ? `${years} years, needed by law` : '1 year, needed by law', 'Yes', inr(q.tp)], ['2', 'Occupant liability', 'driver and people in the vehicle', yn(c.ol), inr(m.bike ? 50 : 100)],
+    ['3', 'Owner’s personal accident', `${inr(LIM.pa)}, needed by law`, c.held ? 'Already held: insurer, number and expiry declared' : 'Yes', inr(c.held ? 0 : q.pa)], ['4', 'Own damage', `accident, theft, fire, flood · IDV ${inr(m.idv)}${m.ncb ? ` · after ${m.ncb}% no claim bonus` : ''}`, yn(c.od), inr(q.od)],
+    ['', 'Zero depreciation', 'add-on to section 4', yn(c.zd), inr(q.zd)], ['', 'Roadside assistance', 'add-on', yn(c.rs), inr(m.bike ? 79 : 199)]];
+}
+const optTable = (rows, q) => `<table class="tbl cmx"><thead><tr><th>Section</th><th>Customer chose</th>${q ? '<th>Price before GST</th>' : ''}</tr></thead><tbody>${rows.map(x => `<tr><td>${x[0] ? x[0] + '. ' : ''}${x[1]}<span class="sub">${x[2]}</span></td><td>${x[3] === 'No' ? '<span class="pill grey">No</span>' : x[3] === 'Yes' ? '<span class="pill green">Yes</span>' : esc(x[3])}</td>${q ? `<td class="num">${x[4]}</td>` : ''}</tr>`).join('')}${q ? `<tr class="sumr"><td colspan="2">Total of the sections marked Yes</td><td class="num">${inr(q.net)}</td></tr><tr class="sumr"><td colspan="2">GST at 18%</td><td class="num">${inr(q.gst)}</td></tr><tr class="sumr"><td colspan="2"><b>Premium to pay</b></td><td class="num"><b>${inr(q.total)}</b></td></tr>` : ''}</tbody></table>`;
+
+const dupDob = d => d.j != null || d.mj != null ? jf(d.j != null ? d.j : d.mj).x.dob : '14 Mar 1984';
+
+/* ---- numbers to places ---- */
+const OLDCL = new Map(); // claims named in a grievance or on a document that are older than the claims list, or health claims
+let POLK = null;
+function polKey(no) {
+  const n = +no.slice(4); if (n >= 3000000 && n < 3000000 + N && !isNaN(PT[(n - 3000000) * NS + NS - 1]) && npol(n - 3000000) === no) return 'j:' + (n - 3000000);
+  if (!POLK || POLK.n !== SV.cases.length + CLM.list.length) { const M = new Map(), put = (k, v) => { if (k && !M.has(k)) M.set(k, v); }; CUST.forEach((c, i) => c.pols.forEach((p, k) => put(p.no, `cp:${i}.${k}`))); CLM.list.forEach(c => put(c.pol, 'c2:' + c.id)); RN.list.forEach(x => put(x.pol, 'rn:' + x.id)); SV.cases.forEach(c => put(c.pol, 's:' + c.id)); OLDCL.forEach((o, id) => put(o.pol, 'cl:' + id)); GV.list.forEach(g => put(g.pol, 'g:' + g.id)); D.forEach((d, i) => { if (d.kind === 'killed') put(d.mid, 'dm:' + i); }); POLK = { n: SV.cases.length + CLM.list.length, M }; }
+  return POLK.M.get(no) || null;
+}
+// what an ID printed anywhere on the page opens; null when nothing holds it
+function keyOf(id) {
+  const k = id.slice(0, id.indexOf('-')), n = +id.slice(k.length + 1);
+  if (k === 'LD') { const j = n - 700000; return j >= 0 && j < N ? 'j:' + j : null; }
+  if (k === 'PR') { const j = n - 500000; return j >= 0 && j < N ? 'rec:j:' + j : null; }
+  if (k === 'NXM' || k === 'NXH') { const x = polKey(id); return x ? 'rec:' + x : null; }
+  if (k === 'SR') { if (SV.cases.some(c => c.id === id)) return 's:' + id; const i = CUST.findIndex(c => c.srs.some(s => s.id === id)); return i < 0 ? null : 'c:' + i; }
+  if (k === 'GR') return GV.list.some(g => g.id === id) ? 'g:' + id : null;
+  if (k === 'CL') { if (CLM.list.some(c => c.id === id)) return 'c2:' + id; if (OLDCL.has(id)) return 'rec:cl:' + id; const i = CUST.findIndex(c => c.claims.some(s => s.id === id)); return i < 0 ? null : 'c:' + i; }
+  if (k === 'TKT') { if (tkt(id)) return 't:' + id; const c = SV.cases.find(x => x.fail && x.fail.tk && x.fail.tk.id === id); return c ? 's:' + c.id : null; }
+  if (k === 'RQ') { if (RQX.some(x => x.id === id)) return 'x:' + id; const i = D.findIndex(d => d.nid === id); return i < 0 ? null : 'du:' + i; }
+  if (k === 'RN') return RN.list.some(x => x.id === id) ? 'rn:' + id : null;
+  if (k === 'RS') return RSA.list.some(x => x.id === id) ? 'rs:' + id : null;
+  if (k === 'DOC') return DOCS.some(d => d.id === id) ? 'd:' + id : DREG.some(d => d.id === id) ? 'dreg:' + id : null;
+  return null;
+}
+const PK2 = { c: 'c2', d: 'du' }, pkey = c => c ? (PK2[c.k] || c.k) + ':' + c.i : '';
+const OPENER = { j: openJ, f: openF, u: openU, d: openD, s: openS, x: openX, q: openQ, g: openG, dreg: dRegOpen, t: openT, c: openC, rs: openR, rn: openN, pt: openPt };
+const kycRef = f => ST[f.st].k === 'kyc' && f.type === 'val';
+const nameKey = k => { const a = k.slice(0, k.indexOf(':')), i = k.slice(a.length + 1); return a === 'j' ? jid(+i) : a === 'f' ? jid(F[+i].j) : a === 'u' || a === 'pi' ? pid(U[+i].j) : a === 'du' ? D[+i].nid : a === 'pt' ? PTR.find(p => p.id === i).n : a === 'rec' ? recName(i) : i; };
+const hereName = () => P ? nameKey(pkey(P)) : S.page === 'rec' ? recName(S.rk) : S.page === 'appr' ? S.sid : S.page === 'kycr' ? jid(F[S.fid].j) : S.page === 'pirev' ? pid(U[S.pu].j) : S.page === 'ddoc' ? S.did : S.page === 'srch' ? 'search results' : S.page === 'cc' && CC.view === 'cust' && ccCu() ? ccCu().name : S.page === 'ai' ? 'the AI log' : ({ home: 'New business', shome: 'Servicing', ghome: 'Grievance', cc: 'the Contact centre', dhome: 'Documents', dreg: 'Received documents', chome: 'Claims', rsa: 'Roadside assistance', rnw: 'Renewals', ptr: 'Partners' })[S.page] || 'the last page';
+const RECSEC = { j: 'nb', dm: 'nb', s: 'svc', x: 'svc', g: 'grv', c2: 'clm', cl: 'clm', rs: 'clm', rn: 'rnw', cp: 'cc' };
+let VIA = null;
+// opens anything in its own section and remembers the way back
+function goKey(key, o = {}) {
+  const k = key.slice(0, key.indexOf(':')), id = key.slice(k.length + 1); let pg, ex = {}, fn = null;
+  if (k === 'j') { const st = stuckAt(+id); if (st && st.u) return goKey('u:' + U.indexOf(st.u), o); if (st && st.f) return goKey('f:' + st.f.i, o); pg = 'home'; fn = () => openJ(+id); }
+  else if (k === 'f') { const f = F[+id]; if (kycRef(f)) { pg = 'kycr'; ex = { fid: +id }; } else { pg = 'stage'; ex = { st: ST[f.st].k, cat: null, age: '', dq: 'merged', scope: null, fk: null }; if (OPEN.includes(f.state)) ex.tf = 'open'; fn = () => openF(+id); } }
+  else if (k === 'u') { const u = U[+id]; pg = 'uw'; ex = u.cur ? { uq: u.cur.w, tf: 'open' } : { uq: 'done', tf: S.tf === 'open' ? 'd30' : S.tf }; fn = () => openU(+id); }
+  else if (k === 'pi') { pg = 'pirev'; ex = { pu: +id }; }
+  else if (k === 'du') { pg = 'stage'; ex = { st: 'lead', cat: null, age: '', dq: D[+id].kind, scope: null }; fn = () => openD(+id); }
+  else if (k === 't') { pg = 'home'; fn = () => openT(id); }
+  else if (k === 's' || k === 'q') { const c = SV.cases.find(x => x.id === id); if (!c) return; if (k === 's' && c.open === 'approve') { pg = 'appr'; ex = { sv: c.type, sid: id, sdoc: 0 }; } else { pg = 'slist'; ex = { sv: c.type, sq: 'all', sage: '' }; fn = () => (k === 's' ? openS : openQ)(id); } }
+  else if (k === 'x') { pg = 'rqlist'; ex = { rf: 'all', rage: '' }; fn = () => openX(id); }
+  else if (k === 'g') { pg = 'ghome'; fn = () => openG(id); }
+  else if (k === 'c2') { pg = 'chome'; ex = { cq: '' }; fn = () => openC(id); }
+  else if (k === 'rs') { pg = 'rsa'; fn = () => openR(id); }
+  else if (k === 'rn') { pg = 'rnw'; fn = () => openN(id); }
+  else if (k === 'pt') { pg = 'ptr'; fn = () => openPt(id); }
+  else if (k === 'dreg') { pg = 'dreg'; fn = () => dRegOpen(id); }
+  else if (k === 'd') { DM.arm = null; DM.zoom = 1; DM.tmplMsg = ''; DM.tagEdit = false; pg = 'ddoc'; ex = { did: id }; }
+  else if (k === 'c') { CC.view = 'cust'; CC.cuv = +id; CC.pol = 0; pg = 'cc'; }
+  else if (k === 'rec') { pg = 'rec'; ex = { rk: id }; }
+  else return;
+  const from = o.root ? null : hereName(); go(pg, Object.assign({ via: from }, ex)); syncTf(); if (o.root) S.hist = [];
+  if (fn) { VIA = from; fn(); VIA = null; }
+}
+// after Back: open the panel that was there, unless it now lives on its own page
+function panBack(c) { if (!c || !OPENER[c.k]) return; if (c.k === 's' && (x => x && x.open === 'approve')(SV.cases.find(y => y.id === c.i))) return; if (c.k === 'f' && kycRef(F[c.i])) return; VIA = c.via; OPENER[c.k](c.i); VIA = null; }
+
+/* ---- the links on every ticket ---- */
+const ptKey = src => { const p = PTR.find(y => y.n === src); return p ? 'pt:' + p.id : null; };
+const PIPAGE = u => isPI(u) && u.phases.some(ph => /upload the report/.test(ph.n) && ph.to);
+function grvRec(g) { // the record behind a grievance
+  if (g.src === 'day7' || SV.cases.some(c => c.id === g.linkId)) return 's:' + g.linkId; const k = keyOf(g.linkId || ''); if (k && k.startsWith('j:')) return k; if (k && k.startsWith('rec:')) return k.slice(4); if (k && k.startsWith('c2:')) return k; const q = polKey(g.pol || 'NXM-0'); return q || 'g:' + g.id;
+}
+function linksOf(key) {
+  const k = key.slice(0, key.indexOf(':')), id = key.slice(k.length + 1), L = [], add = (ky, n, sub) => { if (ky && ky !== key && !L.some(x => x[0] === ky)) L.push([ky, n, sub || '']); };
+  const jl = j => { const f0 = failsOf(j), u = UJ.get(j); if (u) { add('u:' + U.indexOf(u), 'Underwriting case', u.cur ? 'pending with ' + WHO[u.cur.w].toLowerCase() : OUT[u.state][0].toLowerCase()); if (PIPAGE(u)) add('pi:' + U.indexOf(u), 'Pre-inspection photos', ''); } f0.slice(-3).forEach(f => { add('f:' + f.i, (kycRef(f) ? 'KYC review' : ST[f.st].s + ' failure'), flabel(f).toLowerCase()); if (f.tk) add('t:' + f.tk, 'Support ticket ' + f.tk, (tkt(f.tk) || {}).status || ''); }); D.forEach((d, i) => { if (d.j === j || d.mj === j) add('du:' + i, d.j === j ? 'Matching lead ' + d.mid : 'Duplicate request ' + d.nid, DRES[d.state][0].toLowerCase()); }); DREG.forEach(d => { if (d.j === j) add('dreg:' + d.id, DTYPE[d.ty].n, d.id); }); DOCS.forEach(d => { if (d.tag && d.tag.req === jid(j)) add('d:' + d.id, 'Document ' + d.id, d.st === 'new' ? 'to classify' : 'filed'); }); GV.list.forEach(g => { if (g.linkId === jid(j)) add('g:' + g.id, 'Grievance ' + g.id, g.rs.n.toLowerCase()); }); add(ptKey(jsrc(j)), 'Partner', jsrc(j)); };
+  if (k === 'j') { add('rec:' + key, 'Details submitted'); jl(+id); }
+  else if (k === 'f') { const j = F[+id].j; add('rec:j:' + j, 'Details submitted'); jl(j); }
+  else if (k === 'u' || k === 'pi') { const j = U[+id].j; add('rec:j:' + j, 'Details submitted'); jl(j); }
+  else if (k === 'du') { const d = D[+id]; if (d.j != null) { add('rec:j:' + d.j, 'Details of ' + d.nid); add('j:' + d.j, 'New lead ' + d.nid); } if (d.mj != null) { add('rec:j:' + d.mj, 'Details of ' + d.mid); add('j:' + d.mj, 'First lead ' + d.mid); } if (d.kind === 'killed') add('rec:dm:' + id, 'Details of the active policy', d.mid); add(ptKey(d.src), 'Partner', d.src); }
+  else if (k === 't') { const t = tkt(id); t.links.slice(0, 1).forEach(i => { add('rec:j:' + F[i].j, t.links.length > 1 ? 'Details of ' + jid(F[i].j) : 'Details submitted'); add('f:' + i, kycRef(F[i]) ? 'KYC review' : ST[F[i].st].s + ' failure', jid(F[i].j)); }); if (t.fromReo) { add('t:' + t.fromReo, 'First ticket ' + t.fromReo); const t0 = tkt(t.fromReo); if (t0 && t0.links.length) { add('rec:j:' + F[t0.links[0]].j, 'Details submitted'); add('f:' + t0.links[0], ST[F[t0.links[0]].st].s + ' failure', jid(F[t0.links[0]].j)); } } TK.forEach(x => { if (x.fromReo === id) add('t:' + x.id, 'New ticket ' + x.id, 'raised when this was reopened'); }); }
+  else if (k === 's' || k === 'q') { const c = SV.cases.find(x => x.id === id); add('rec:s:' + id, 'Details submitted'); if (k === 'q') add('s:' + id, 'Full request ' + id); GV.list.forEach(g => { if (g.linkId === id) add('g:' + g.id, 'Grievance ' + g.id, g.rs.n.toLowerCase()); }); DREG.forEach(d => { if (d.sid === id) add('dreg:' + d.id, DTYPE[d.ty].n, d.id); }); DOCS.forEach(d => { if (d.tag && d.tag.req === id) add('d:' + d.id, 'Document ' + d.id, d.st === 'new' ? 'to classify' : 'filed'); }); add(ptKey(seedSrc(c)), 'Partner', seedSrc(c)); }
+  else if (k === 'x') { const x = RQX.find(y => y.id === id); if (x.who === 'cu' || x.forw === 'cust') add('rec:x:' + id, 'Details submitted'); if (x.who === 'pt') add(ptKey(x.ptn), 'Partner', x.ptn); }
+  else if (k === 'g') { const g = GV.list.find(x => x.id === id), rk = grvRec(g), lk = keyOf(g.linkId || ''); add('rec:' + rk, rk.startsWith('cl:') ? 'Claim and details submitted' : 'Details submitted'); if (lk) add(lk, lk.startsWith('s:') ? 'Service request ' + g.linkId : lk.startsWith('j:') ? 'Purchase journey ' + g.linkId : lk.startsWith('g:') ? 'First grievance ' + g.linkId : lk.startsWith('rec:cl:') ? 'Claim ' + g.linkId : lk.startsWith('c:') ? 'Customer page' : 'Linked item ' + g.linkId); if (g.fromReo) add('g:' + g.fromReo, 'First grievance ' + g.fromReo); GV.list.forEach(y => { if (y.fromReo === id) add('g:' + y.id, 'New grievance ' + y.id); }); }
+  else if (k === 'c2') { const c = CLM.list.find(x => x.id === id); add('rec:c2:' + id, 'Policy and details submitted'); RSA.list.forEach(x => { if (x.clm === id) add('rs:' + x.id, 'Roadside job ' + x.id, RSAW[x.w].toLowerCase()); }); DREG.forEach(d => { if (d.tag.no === id) add('dreg:' + d.id, DTYPE[d.ty].n, d.id); }); add(ptKey(seedSrc(c)), 'Partner', seedSrc(c)); }
+  else if (k === 'rs') { const x = RSA.list.find(y => y.id === id); add('rec:rs:' + id, 'Policy details'); if (x.clm) add('c2:' + x.clm, 'Claim ' + x.clm); add(ptKey(seedSrc(x)), 'Partner', seedSrc(x)); }
+  else if (k === 'rn') { const x = RN.list.find(y => y.id === id); add('rec:rn:' + id, 'Policy and details submitted'); add(ptKey(seedSrc(x)), 'Partner', seedSrc(x)); }
+  else if (k === 'dreg' || k === 'd') { const d = (k === 'd' ? DOCS : DREG).find(x => x.id === id), t = d.tag; if (t.on) { const r1 = t.req && keyOf(t.req), r2 = keyOf(t.no); if (r1) { add(r1.startsWith('j:') || r1.startsWith('s:') ? 'rec:' + r1 : null, 'Details submitted'); add(r1, (r1.startsWith('j:') ? 'Purchase journey ' : 'Request ') + t.req); } if (r2) add(r2, TAG_ON[t.on][0] + ' ' + t.no); if (t.pol) { const r3 = keyOf(t.pol); if (r3) add(r3, 'Policy ' + t.pol); } } }
+  return L;
+}
+const lkBtn = (x, cls = 'btn sm') => `<button class="${cls}" data-goto="${x[0]}"${x[2] ? ` title="${esc(x[2])}"` : ''}>${esc(x[1])}</button>`;
+const goBar = key => { const L = linksOf(key); return L.length ? `<div class="golinks" aria-label="Where to go from here">${L.slice(0, 7).map((x, i) => lkBtn(x, i ? 'btn sm' : 'btn sm soft')).join('')}</div>` : ''; };
+// the latest business from one partner, on the partner's record
+function ptRecent(p) {
+  const L = []; for (let j = N - 1; j > 0 && L.length < 6; j--) if (CK[JC[j]] === 'partner' && !isNaN(PT[j * NS + SI.prop]) && jsrc(j) === p.n) L.push(j);
+  return L.length ? `<div class="sec"><h4>Latest proposals from this partner</h4>${L.map(j => { const w = whereJ(j); return `<button class="trow" data-goto="j:${j}"><span><b>${esc(person(j).name)}</b><small>${isNaN(PT[j * NS + NS - 1]) ? pid(j) : npol(j)} · ${PROD[PK[JP[j]]].n} · ${dt(JT[j])}</small></span><span class="pill ${w.c}">${esc(w.t)}</span></button>`; }).join('')}</div>` : '';
+}
+const IDRE = /\b(?:LD|PR|SR|GR|CL|RN|RS|DOC|RQ|NXM|NXH)-\d{5,7}\b|\bTKT-S?\d{4,6}\b|\b(?:Agent|POSP|Broker API|Dealer|Bank partner|Aggregator|Bima Sugam) [A-Z]{3}-\d{2,5}(?:, [A-Z][a-z]+)?/g;
+// every number printed in the text of a ticket becomes a link, when something holds it
+function linkify(root, self) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('button,a,textarea,select,input,label,.log,.msgbox,.golinks,svg,h1') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT }), T = []; while (w.nextNode()) { IDRE.lastIndex = 0; if (IDRE.test(w.currentNode.data)) T.push(w.currentNode); }
+  T.forEach(n => { const f = document.createDocumentFragment(); let at = 0, hit = 0; n.data.replace(IDRE, (m, i) => { const key = /^[A-Z]{2,3}-/.test(m) ? keyOf(m) : ptKey(m); if (!key || self.some(s => key === s || key === 'rec:' + s)) return m; f.append(n.data.slice(at, i)); const b = document.createElement('button'); b.className = 'lnk'; b.dataset.goto = key; b.textContent = m; f.append(b); at = i + m.length; hit = 1; return m; }); if (hit) { f.append(n.data.slice(at)); n.replaceWith(f); } });
+}
+const selfOf = k => k.startsWith('f:') ? [k, 'j:' + F[+k.slice(2)].j] : k.startsWith('u:') ? [k, 'j:' + U[+k.slice(2)].j] : [k];
+function panelLinks(ctx) { if (!ctx) return; const key = pkey(ctx), b = $('#pB'); if (ctx.k === 'pt') b.insertAdjacentHTML('beforeend', ptRecent(PTR.find(p => p.id === ctx.i))); else b.insertAdjacentHTML('afterbegin', goBar(key)); linkify(b, selfOf(key)); if (ctx.via) $('#pH').insertAdjacentHTML('afterbegin', `<button class="lnk pback" data-back>← Back to ${esc(ctx.via)}</button>`); }
+// a page that was reached by a link and has no Back of its own
+function viaBar() { const m = $('#main'); if (S.via && S.hist.length && !m.querySelector('[data-back]')) m.insertAdjacentHTML('afterbegin', `<div class="crumb"><button class="back" data-back>← Back to ${esc(S.via)}</button></div>`); if (['appr', 'kycr', 'rec'].includes(S.page)) linkify(m, selfOf(S.page === 'rec' ? S.rk : S.page === 'appr' ? 's:' + S.sid : 'f:' + S.fid)); }
+
+/* ---- the record: everything submitted for a quote, a proposal or a policy ---- */
+const HSEEN = {}; // health answers opened in this visit: record key -> time
+const FROMW = { cu: 'Typed by the customer', ag: 'Typed by the partner', reg: 'Vehicle register (VAHAN)', old: 'Last policy', kyc: 'Central KYC register', sys: 'Worked out by the system', rec: 'Recorded by the system', uw: 'Underwriter', pi: 'Pre-inspection' };
+const rNum = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const rcTable = (rows0, plain) => { const rows = rows0.filter(Boolean), src = rows.some(x => x[2]); return `<table class="tbl cmx rtab${src ? '' : ' two'}">${plain ? '' : `<thead><tr><th>Detail</th><th>What was submitted</th>${src ? '<th>Where it came from</th>' : ''}</tr></thead>`}<tbody>${rows.map(x => `<tr class="${x[3] ? 'flg' : ''}"><td>${esc(x[0])}</td><td><b>${esc(x[1])}</b>${x[3] ? `<span class="sub">${esc(x[3])}</span>` : ''}</td>${src ? `<td>${esc(x[2] || '')}</td>` : ''}</tr>`).join('')}</tbody></table>`; };
+const rcCard = (id, title, when, body, cls) => `<section class="card" id="rc-${id}"><div class="card-h"><h3>${title}</h3>${when ? `<span class="pill ${cls || 'green'}">${when}</span>` : ''}</div>${body ? `<div class="card-b">${body}</div>` : ''}</section>`;
+// where a journey is now, in the same words as the lists
+function whereJ(j) {
+  const k = stuckAt(j); if (!k) return { t: 'Policy issued', c: 'green' }; const si = Math.min(k.x, NS - 1), c = CATCLS[k.cat] === 'sky' ? 'blue' : CATCLS[k.cat] || 'grey';
+  if (k.u) return { t: catLabel(si, k.cat), c, key: 'u:' + U.indexOf(k.u), btn: 'Open the underwriting case', since: k.since, why: k.u.why };
+  if (k.f) return { t: catLabel(si, k.cat), c, key: 'f:' + k.f.i, btn: kycRef(k.f) ? 'Open the KYC review' : 'Open the ' + ST[k.f.st].s.toLowerCase() + ' failure', since: k.since, why: E[k.f.code].msg };
+  return { t: catLabel(si, k.cat), c, key: 'j:' + j, btn: 'Open the journey', since: k.since, why: k.cat === 'pend' ? `Next step: ${ST[si].n.toLowerCase()}. ${WIN[ST[si].k] ? 'It is with the customer; no error.' : 'The system is doing it now.'}` : k.cat === 'killed' ? 'The same customer bought through another source first.' : `The customer stopped before: ${ST[si].n.toLowerCase()}.` };
+}
+const HWHY = { PED: 'an illness was declared', BMI: 'height and weight are outside the automatic range' };
+function vehRows(m, w, reg, o = {}) {
+  const f = o.flag || {}, S0 = m.isNew ? 'Given by the dealer' : FROMW.reg;
+  return [['Registration', reg + (m.isNew ? ' · new vehicle' : ''), w], ['Make and model', `${m.model} · ${m.cc} cc · ${m.seats} seats`, S0], ['Made in', String(m.yr) + (m.isNew ? '' : ` · ${rNum(m.age, 'year')} old`), S0, f.OLD15], m.isNew ? null : ['First registered', dfull(m.regOn), S0], ['Fuel', m.fuel, S0]];
+}
+const lastRows = (m, f = {}) => m.isNew ? [['Last policy', 'None: this is a new vehicle', '']] : [['Last insurer and policy', `${m.prevIns} · ${m.prevNo}`, FROMW.old], ['Last policy ends', dfull(m.prevEnd) + (m.lapse ? ` · lapsed for ${rNum(m.lapse, 'day')}` : ''), FROMW.old, f.BREAKIN], ['Claims on the last policy', m.claims ? rNum(m.claims, 'claim') : 'None', FROMW.old, f.CLAIMS]];
+function healthTable(h, key, why) {
+  const seen = HSEEN[key];
+  return `<table class="tbl cmx rtab"><thead><tr><th>Insured person</th><th>Born</th><th>Health answers</th></tr></thead><tbody>${h.mem.map(m => `<tr><td><b>${esc(m.name)}</b><span class="sub">${m.rel} · ${rNum(m.age, 'year')}</span></td><td>${m.dob ? dfull(m.dob) : esc(h.dob || '')}</td><td>${seen ? `${m.h} cm, ${m.kg} kg, BMI ${m.bmi}<span class="sub">${m.ill ? `<b>${esc(m.ill)}</b> since ${m.since}, takes ${esc(m.med)}` : 'No illness declared'} · ${m.smoke ? 'uses tobacco' : 'no tobacco'} · no hospital stay in 4 years</span>` : '<span class="mute">Hidden</span>'}</td></tr>`).join('')}</tbody></table>${HWHY[why] ? `<p class="why" style="margin:10px 0 0"><b>This is why it went to the underwriter:</b> ${HWHY[why]}.</p>` : ''}${seen ? `<p class="note">Opened by you at ${tstr(seen)}. The page keeps a record of who opened health answers.</p>` : `<p class="note">Health answers are private. Open them only if your work needs it. <button class="btn sm" data-hshow="${key}">Show health answers</button></p>`}`;
+}
+function recJ(j) {
+  const o = jf(j), { p, who, u, m, h, x } = o, t = k => PT[j * NS + SI[k]], done = k => !isNaN(t(k)), part = isPartner(j), w = part ? FROMW.ag : FROMW.cu, q = jPrice(j), C = [], fl = failsOf(j), wh = whereJ(j), src = jsrc(j), key = 'j:' + j;
+  const flag = u ? { [u.rc]: 'This is why it went to the underwriter' } : {}, st = k => done(k) ? ['Submitted ' + dt(t(k)), 'green'] : null, wait = (k, txt) => rcCard(k, txt, 'Not reached yet', '', 'grey'), failAt = k => fl.filter(f => ST[f.st].k === k).slice(-1)[0];
+  const quote = done('qq'), prop = done('prop');
+  C.push(rcCard('lead', 'Lead', 'Created ' + dt(JT[j]), rcTable([['Name', who.name, w], ['Mobile', who.mob, w], ['City', `${who.city}, ${who.state}`, w], ['Came from', src, FROMW.rec], ['Permission to contact', 'Given on the first screen', w]])));
+  if (!quote) C.push(wait('qq', 'Quote'));
+  else if (p === 'health') C.push(rcCard('qq', 'Quote', 'Submitted ' + dt(t('qq')), rcTable([['Plan type', h.type, w], ['People to insure', h.mem.map(z => `${z.rel} (${z.age})`).join(', '), w, flag.AGE46], ['Sum insured', inr(h.si), w, flag.SI25], ['Pincode', pinOf(who), w], ['Price shown', inr(q.total - q.ld) + ' for one year, no GST on health', FROMW.sys]])));
+  else C.push(rcCard('qq', 'Quote', 'Submitted ' + dt(t('qq')), rcTable([...vehRows(m, w, who.reg, { flag }), ...lastRows(m, flag), ['No claim bonus', m.ncb + '%' + (m.lapse > LIM.ncbDays ? ` · lost, the gap is over ${LIM.ncbDays} days` : ''), m.isNew ? '' : w, flag.PREVNCB], ['Insured value (IDV)', inr(m.idv), o.why === 'IDV' ? w : FROMW.sys, o.why === 'IDV' ? `This is why it went to the underwriter. The usual value is ${inr(m.grid)}` : ''], ['Price shown', inr(q.total) + ' with GST', FROMW.sys]])));
+  if (!prop) C.push(wait('prop', 'Proposal'));
+  else {
+    const base = [['Proposer', who.name, w], ['Date of birth', x.dob, w], ['Gender', x.gender, w], ['Mobile and email', `${who.mob} · ${who.email}`, w], ['Address', who.addr, w], ['Work', x.job, w], ['Nominee', x.nom, w]];
+    if (h) h.dob = x.dob;
+    C.push(rcCard('prop', 'Proposal', 'Submitted ' + dt(t('prop')), rcTable(p === 'health' ? base : base.concat([['Chassis number', m.vin, m.isNew ? 'Given by the dealer' : FROMW.reg], ['Engine number', m.eng, m.isNew ? 'Given by the dealer' : FROMW.reg], ['Loan on the vehicle', m.loan || 'None', w]])) + (p === 'health' ? `<h4 class="dh">People insured</h4>${healthTable(h, key, o.why)}` : '')));
+  }
+  if (u) { const asked = u.docs.length ? u.docs.join(', ') : 'Nothing more'; C.push(rcCard('uw', 'Underwriting', u.cur ? 'Pending with ' + WHO[u.cur.w].toLowerCase() : OUT[u.state][0], rcTable([['Why it was referred', u.why, 'Rule on the proposal'], ['Referred', dt(u.t), FROMW.rec], ['Asked for', asked, 'Asked once, in one go'], u.cur ? ['Waiting for', u.cur.n, ''] : ['Decision', (u.state === 'changes' && u.out) || OUT[u.state][0], FROMW.uw], u.state === 'changes' && /deductible/.test(u.out || '') ? ['Extra deductible', inr(m && m.bike ? 500 : 2500) + ' on each own-damage claim', FROMW.uw] : null, upLoad(u) ? ['Extra premium', `${inr(q.ld)} a year (25%)`, FROMW.uw] : null], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="u:${U.indexOf(u)}">Open the underwriting case</button>${PIPAGE(u) ? ` <button class="btn sm" data-goto="pi:${U.indexOf(u)}">See the pre-inspection photos</button>` : ''}</p>`, u.cur ? (u.cur.w === 'cust' ? 'amber' : 'blue') : OUT[u.state][1])); }
+  else C.push(done('uw') ? rcCard('uw', 'Underwriting', 'Passed the rules ' + dt(t('uw')), '<p class="note" style="margin:0">Every answer was inside the automatic limits, so no underwriter was needed.</p>') : wait('uw', 'Underwriting'));
+  if (!done('opt')) C.push(wait('opt', 'Option form and consent'));
+  else { const con = rcTable([['Consent', done('auth') ? `Given with the OTP sent to ${who.mob}` : done('otp') ? 'OTP sent, not entered yet' : 'OTP not sent yet', done('auth') ? dt(t('auth')) : ''], ['Cover summary', 'Customer Information Sheet opened before the option form', FROMW.rec]], 1);
+    C.push(rcCard('opt', 'Option form and consent', 'Answered ' + dt(t('opt')), (p === 'health' ? rcTable([['Base cover', `${h.type}, ${inr(h.si)} · ${inr(q.base)}`, FROMW.cu], ['Any room type', h.rent ? 'Yes · ' + inr(q.rent) : 'No', FROMW.cu], ['Daily hospital cash', h.cash ? 'Yes · ' + inr(q.cash) : 'No', FROMW.cu], q.ld ? ['Extra premium', inr(q.ld), FROMW.uw] : null, ['Premium to pay', inr(q.total) + ' · no GST on health', FROMW.sys]]) : optTable(optForm(j).rows, q)) + `<h4 class="dh">Consent</h4>${con}`)); }
+  const kf = failAt('kyc'), kl = f => `<p style="margin:10px 0 0"><button class="btn sm" data-goto="f:${f.i}">${kycRef(f) ? 'Open the KYC review' : 'Open the failure'}</button></p>`;
+  C.push(done('kyc') ? rcCard('kyc', 'KYC', 'Done ' + dt(t('kyc')), rcTable([['How', kf && kycRef(kf) ? 'Second try: DigiLocker or a document, after "' + E[kf.code].msg + '"' : 'Found in the Central KYC register by PAN', ''], ['PAN', x.pan, w], ['CKYC number', x.ckyc, FROMW.kyc], ['Name, date of birth and address', 'Same as the proposal', FROMW.kyc]]) + (kf ? kl(kf) : '')) : kf ? rcCard('kyc', 'KYC', 'Not done: ' + E[kf.code].msg, rcTable([['PAN', x.pan, w], ['Status', flabel(kf), FROMW.rec]]) + kl(kf), kf.state === 'with_cust' ? 'amber' : kf.state === 'dropped' ? 'grey' : 'red') : wait('kyc', 'KYC'));
+  const pf = failAt('pay');
+  C.push(done('pay') ? rcCard('pay', 'Payment', 'Paid ' + dt(t('pay')), rcTable([['Amount', inr(q.total), 'Payment gateway'], ['Paid by', x.mode, 'Payment gateway'], ['Reference', String(x.ref), 'Payment gateway'], ['Paid from', `Account in the name of ${who.name}`, 'Bank'], ['Receipt', done('rcpt') ? 'RCT-' + (900000 + j) + ' · ' + dt(t('rcpt')) : 'Not created yet', FROMW.sys]]) + (failAt('rcpt') && !done('rcpt') ? kl(failAt('rcpt')) : '')) : pf ? rcCard('pay', 'Payment', 'Not paid: ' + E[pf.code].msg, rcTable(payData(pf).rows.map(r => [r[0], r[1], 'Payment gateway'])) + kl(pf), pf.state === 'with_cust' ? 'amber' : pf.state === 'dropped' ? 'grey' : 'red') : wait('pay', 'Payment'));
+  if (done('iss')) { const s0 = p !== 'health' && !m.isNew && !m.lapse ? Math.max(sod(t('iss')) + DAY, m.prevEnd + DAY) : sod(t('iss')) + (m && m.isNew ? 0 : DAY), y = n => { const d = new Date(s0); d.setFullYear(d.getFullYear() + n); return dfull(d.getTime() - DAY); };
+    C.push(rcCard('iss', 'Policy', 'Issued ' + dt(t('iss')), rcTable([['Policy number', npol(j), 'InsureMO'], p === 'health' ? ['Cover', `${dfull(s0)} to ${y(1)}`, 'InsureMO'] : ['Third-party cover', `${dfull(s0)} to ${y(m.isNew ? optForm(j).term.years : 1)}`, 'InsureMO'], p !== 'health' ? ['Own-damage cover', o.ch.od ? `${dfull(s0)} to ${y(1)}` : 'Not taken', 'InsureMO'] : null, p === 'health' ? ['Sum insured', inr(h.si), 'InsureMO'] : ['Insured value (IDV)', inr(m.idv), 'InsureMO'], ['Premium', inr(q.total), 'InsureMO'], ['Sold by', src, 'InsureMO'], ['Sent to', `${who.email} and WhatsApp ${who.mob}`, FROMW.sys]]))); }
+  else C.push(failAt('iss') ? rcCard('iss', 'Policy', 'Not issued: ' + E[failAt('iss').code].msg, kl(failAt('iss')), 'red') : wait('iss', 'Policy'));
+  const tl = []; for (let s = 0; s < NS; s++) if (done(ST[s].k)) tl.push({ t: PT[j * NS + s], x: ST[s].n, c: 'ok' }); fl.forEach(f => tl.push({ t: f.t, x: `${ST[f.st].s} failed: ${E[f.code].msg}`, c: 'bad' })); if (u) { tl.push({ t: u.t, x: 'Referred to underwriting: ' + u.why, c: 'w' }); }
+  return { h1: done('iss') ? 'Policy ' + npol(j) : prop ? 'Proposal ' + pid(j) : quote ? 'Quote ' + jid(j) : 'Lead ' + jid(j), sub: `${done('iss') || prop ? `${jid(j)}${done('iss') ? ' · ' + pid(j) : ''} · ` : ''}${who.name} · ${PROD[p].n} · ${src}`, wh, steps: steps(j, SI[(ST[(stuckAt(j) || { x: NS }).x] || { k: 'iss' }).k], (z => z && ['pend', 'uw_cust', 'uw_uw', 'uw_vendor'].includes(z.cat))(stuckAt(j))), cards: C, tl };
+}
+/* ---- policies sold before the 31 days on this page: filed details, reached from a request, claim, grievance or renewal ---- */
+function polD(key) {
+  const k = key.slice(0, key.indexOf(':')), id = key.slice(k.length + 1), yr = 365 * DAY, src = x => { const s = seedSrc(x); return s === 'direct' ? 'NxSure website' : s; }, back = s => (40 + (s >>> 0) % 260) * DAY;
+  if (k === 's') { const c = SV.cases.find(x => x.id === id); if (!c) return null; const rv = review(c), a = rv.raw, g = n => (rv.policy.find(x => x[0] === n) || [])[1]; return { no: c.pol, p: c.p, seed: c.seed, who: sperson(c.seed), start: a.start, end: a.end, prem: a.prem, idv: a.idv, si: a.si, vin: a.chassis, ncb: parseInt((rv.changes.find(x => /^(NCB|No claim bonus)$/.test(x[0])) || [])[1] || g('NCB')) || 0, members: g('Members'), src: g('Sold through'), chg: rv.changes, c }; }
+  if (k === 'c2') { const c = CLM.list.find(x => x.id === id); return c && { no: c.pol, p: c.p, seed: c.seed, who: sperson(c.seed), start: sod(c.t) - back(c.seed), idv: c.idv, model: c.veh === PROD[c.p].n ? null : c.veh, age: c.age, src: src(c), ch: { od: !c.f.notCovered, zd: c.zd }, clm: c }; }
+  if (k === 'rs') { const x = RSA.list.find(y => y.id === id); if (!x) return null; if (x.clm && CLM.list.some(c => c.id === x.clm)) return Object.assign(polD('c2:' + x.clm), { rs: x }); return { no: 'NXM-' + (2800000 + x.seed % 99999), p: x.p, seed: x.seed, who: sperson(x.seed), start: sod(x.t) - back(x.seed), src: src(x), ch: { rs: x.cov }, rs: x }; }
+  if (k === 'rn') { const x = RN.list.find(y => y.id === id); return x && { no: x.pol, p: x.p, seed: x.seed, who: sperson(x.seed), start: x.exp - yr + DAY, end: x.exp, idv: x.idv0, ncb: x.ncb0, prem: rnPrice(x).a, model: x.veh, src: src(x), rn: x }; }
+  if (k === 'x') { const x = RQX.find(y => y.id === id); return x && { no: rqPol(x), p: x.p, seed: x.seed, who: sperson(x.seed), start: sod(x.t) - back(x.seed), src: src(x), x }; }
+  if (k === 'g') { const g = GV.list.find(y => y.id === id); return g && { no: g.pol, p: g.p, seed: g.seed, who: sperson(g.seed), start: sod(g.t) - back(g.seed), src: src(g), g, ch: g.rs.k === 'missell' ? { zd: false } : null }; }
+  if (k === 'cl') { const o = OLDCL.get(id); return o && { no: o.pol, p: o.p, seed: o.seed, who: sperson(o.seed), start: sod(o.t) - back(o.seed), src: src(o), old: Object.assign({ id }, o) }; }
+  if (k === 'cp') { const [i, n] = id.split('.'), cu = CUST[+i], q = cu && cu.pols[+n]; return q && { no: q.no, p: q.p, seed: 6e8 + +i * 10 + +n, who: { name: cu.name, mob: cu.mob, email: cu.email, addr: q.addr || cu.addr, city: cu.city, state: cu.state, reg: q.veh ? q.veh.split(' · ')[0] : '' }, start: q.from, end: polEnd(q), prem: q.prem, idv: q.idv, si: q.si, ncb: parseInt(q.ncb) || 0, members: q.members, model: q.veh && q.veh.split(' · ')[1], src: q.via, nom: q.nominee || (q.noNominee ? 'None on file' : null), dob: cu.dob, ch: q.addons && { zd: q.addons.some(a => /Zero/.test(a)), rs: q.addons.some(a => /Roadside/.test(a)) }, st: q.st, cu: +i }; }
+  if (k === 'dm') { const d = D[+id]; return d && { no: d.mid, p: d.p, seed: 5e8 + +id, who: person(d.seed % 99991 + 3), start: sod(d.issued), src: d.msrc, d: +id }; }
+  return null;
+}
+function recP(key) {
+  const d = polD(key); if (!d) return null; const { p, who } = d, mot = p !== 'health', part = !/^(NxSure|Bima Sugam)/.test(d.src), w = part ? FROMW.ag : FROMW.cu, at = d.start - DAY, end = d.end || d.start + 364 * DAY, C = [];
+  const r = RNG((d.seed * 3 + 17) >>> 0), ch = Object.assign({ od: true, ol: r() < .7, held: r() < .18, zd: r() < .5, rs: r() < .6 }, d.ch || {}); if (!ch.od) ch.zd = false;
+  const m = mot && motorF({ seed: d.seed, at, bike: p === 'bike', reg: who.reg, model: d.model, age: d.age, idv: d.idv, ncb: d.ncb, vin: d.vin }), h = !mot && healthF({ seed: d.seed, at, who, si: d.si, members: d.members, age: d.dob ? new Date(at).getFullYear() - +d.dob.slice(-4) : null }), x = extraF(d.seed, who.name, at, h ? h.mem[0].age : 0); if (d.dob) x.dob = d.dob; if (d.nom) x.nom = d.nom; if (h) h.dob = x.dob;
+  const q = mot ? motorPrice(m, ch) : healthPrice(h), prem = d.prem || q.total, c = d.c, now = {}, done = c && c.closed === 'Done';
+  (d.chg || []).forEach(z => { now[z[0]] = z; });
+  const val = (n, v) => { const z = now[n]; return z && !['Not fitted', 'Active'].includes(z[1]) ? z[1] : v; }, ask = n => now[n] ? (done ? 'Changed to ' : 'Asked to change to ') + now[n][2] : '';
+  const row = (n, v, s, label) => [label || n, val(n, v), s, ask(n)];
+  if (d.old) { const o = d.old; C.push(rcCard('item', 'The claim', o.st, rcTable([['Claim number', o.id, ''], ['Kind', o.kind, ''], ['Reported', dfull(o.t), ''], o.where ? [mot ? 'Garage' : 'Hospital', o.where, ''] : null, ['What happened', o.what, 'Told by the customer'], o.amt ? ['Amount claimed', inr(o.amt), mot ? 'Garage estimate' : 'Hospital bill'] : null, o.why ? ['Reason given', o.why, 'Claims team'] : null, o.by ? ['Decided by', o.by, ''] : null, o.stage ? ['Stage', o.stage, ''] : null], 1) + `<p class="note">${mot ? 'This claim is older than the 31 days in the Claims section, so its record is shown here.' : 'The Claims section covers motor only for now, so the health claim is shown here.'}</p>`, o.cls || 'amber')); }
+  if (d.clm) C.push(rcCard('item', 'The claim', CLS[d.clm.st][0], rcTable([['Claim number', d.clm.id, ''], ['Kind', CLK[d.clm.k], ''], ['Reported', dt(d.clm.t) + ' · ' + d.clm.src, ''], ['What happened', d.clm.what, 'Told by the customer'], d.clm.est ? ['Estimate', inr(d.clm.est) + ' · ' + d.clm.gar, 'Garage'] : null], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="c2:${d.clm.id}">Open the claim</button></p>`, CLS[d.clm.st][1]));
+  if (d.rs) C.push(rcCard('item', 'The roadside job', d.rs.st === 'done' ? 'Done' : 'Open', rcTable([['Job', d.rs.id, ''], ['Help needed', RSAW[d.rs.w], 'Told by the customer'], ['Asked for help', dt(d.rs.t), ''], ['Roadside cover', d.rs.cov ? 'On the policy' : 'Not on the policy: paid help', FROMW.sys]], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="rs:${d.rs.id}">Open the job</button></p>`, d.rs.st === 'done' ? 'green' : 'blue'));
+  if (c) C.push(rcCard('item', c.type === 'end' ? 'The change asked for' : 'The cancellation asked for', sWhere(c)[0], `<table class="cmp"><tr><th></th><th>On the policy</th><th>Asked for</th></tr>${d.chg.map(z => `<tr><th>${esc(z[0])}</th><td>${esc(z[1])}</td><td class="chg">${esc(z[2])}</td></tr>`).join('')}</table>${rcTable([['Request', c.id + ' · ' + dt(c.t), SCHK[c.ch].n], ...review(c).docs.map(z => [z.name, z.file, z.via])], 1)}<p style="margin:10px 0 0"><button class="btn sm" data-goto="s:${c.id}">Open the request</button></p>`, sWhere(c)[1]));
+  if (d.rn) C.push(rcCard('item', 'The renewal', RST[d.rn.st][0], rcTable([['Ends', dfull(d.rn.exp), ''], ['Next year’s price', inr(rnPrice(d.rn).b) + ' with GST', FROMW.sys], ['Next year’s insured value', inr(d.rn.idv1), FROMW.sys]], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="rn:${d.rn.id}">Open the renewal</button></p>`, RST[d.rn.st][1]));
+  if (d.g) C.push(rcCard('item', 'The grievance', gWhere(d.g)[0], rcTable([['Number', d.g.id + ' · ' + dt(d.g.t), GSRCK[d.g.src].n], ['Reason', d.g.rs.n, '']], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="g:${d.g.id}">Open the grievance</button></p>`, gWhere(d.g)[1]));
+  if (d.x) C.push(rcCard('item', 'The request', RQ_RES[d.x.st][0], rcTable([['Request', d.x.id + ' · ' + dt(d.x.t), RQ_CHN[d.x.ch]], ['What they want', rReason(d.x), '']], 1) + `<p style="margin:10px 0 0"><button class="btn sm" data-goto="x:${d.x.id}">Open the request</button></p>`, RQ_RES[d.x.st][1]));
+  const filed = 'Filed ' + dfull(at);
+  C.push(rcCard('qq', 'Quote and proposal', filed, rcTable([row('Name', who.name, w, 'Proposer'), ['Date of birth', x.dob, w], row('Mobile', who.mob, w), ['Email', who.email || '', w], row('Address', who.addr || '', w), row('Nominee', x.nom, w)].concat(mot ? [...vehRows(m, w, who.reg), row('Chassis number', m.vin, FROMW.reg), ['Engine number', m.eng, FROMW.reg], row('Financier', m.loan || 'None', w, 'Loan on the vehicle'), now.Owner ? row('Owner', who.name, FROMW.reg) : null, now['CNG kit'] ? ['CNG kit', 'Not fitted', w, ask('CNG kit')] : null, ['Last insurer and policy', `${m.prevIns} · ${m.prevNo}`, FROMW.old], now.NCB ? row('NCB', m.ncb + '%', w, 'No claim bonus') : now['No claim bonus'] ? row('No claim bonus', m.ncb + '%', w) : ['No claim bonus', m.ncb + '%', w], ['Insured value (IDV)', inr(m.idv), FROMW.sys]] : [['Plan type', h.type, w], row('Members', d.members || h.mem.map(z => z.rel).join(', '), w), row('Sum insured', inr(h.si), w)])) + (mot ? '' : `<h4 class="dh">People insured</h4>${healthTable(h, key)}`)));
+  C.push(rcCard('opt', 'Option form and consent', filed, (mot ? optTable(optRows(m, ch, q, 1)) : rcTable([['Any room type', h.rent ? 'Yes' : 'No', FROMW.cu], ['Daily hospital cash', h.cash ? 'Yes' : 'No', FROMW.cu]])) + '<h4 class="dh">Consent</h4>' + rcTable([['Consent', `Given with the OTP sent to ${who.mob}`, FROMW.rec]], 1)));
+  C.push(rcCard('kyc', 'KYC', 'Done ' + dfull(at), rcTable([['PAN', x.pan, w], ['CKYC number', x.ckyc, FROMW.kyc]])));
+  C.push(rcCard('pay', 'Payment', 'Paid ' + dfull(at), rcTable([['Amount', inr(prem) + (mot ? ' with GST' : ''), 'Payment gateway'], ['Paid by', x.mode, 'Payment gateway'], ['Reference', String(x.ref), 'Payment gateway']])));
+  const over = end + DAY <= Date.now(), stt = d.st || (c && c.type === 'can' && done ? 'Cancelled' : over ? 'Expired' : 'Active');
+  C.push(rcCard('iss', 'Policy', stt, rcTable([['Policy number', d.no, 'InsureMO'], ['Period', `${dfull(d.start)} to ${dfull(end)}`, 'InsureMO'], ['Product', PROD[p].n, 'InsureMO'], row('Premium', inr(prem), 'InsureMO'), ['Sold through', d.src, 'InsureMO']]), stt === 'Active' ? 'green' : 'grey'));
+  return { h1: 'Policy ' + d.no, sub: `${who.name} · ${PROD[p].n} · ${d.src}`, wh: { t: stt, c: stt === 'Active' ? 'green' : 'grey' }, cards: C, tl: [{ t: at, d: 1, x: 'Quote, proposal, KYC and payment filed', c: 'ok' }, { t: d.start, d: 1, x: 'Cover started', c: 'ok' }].concat(d.old ? [{ t: d.old.t, x: 'Claim reported', c: 'w' }] : [], d.clm ? [{ t: d.clm.t, x: 'Claim reported', c: 'w' }] : [], c ? [{ t: c.t, x: c.type === 'end' ? 'Change asked for' : 'Cancellation asked for', c: 'w' }] : [], d.g ? [{ t: d.g.t, x: 'Grievance raised', c: 'w' }] : [], over ? [{ t: end, d: 1, x: 'Cover ended', c: '' }] : []) };
+}
+function recName(key) { if (!key) return ''; const k = key.slice(0, key.indexOf(':')), i = key.slice(k.length + 1); if (k === 'j') { const j = +i; return !isNaN(PT[j * NS + NS - 1]) ? npol(j) : !isNaN(PT[j * NS + SI.prop]) ? pid(j) : jid(j); } const d = polD(key); return d ? d.no : i; }
+// everything that points to the same record
+function recLinks(key) {
+  const k = key.slice(0, key.indexOf(':')), id = key.slice(k.length + 1), L = [], add = x => { if (x[0] !== 'rec:' + key && !L.some(y => y[0] === x[0])) L.push(x); };
+  const nm = { s: 'Service request ', c2: 'Claim ', rs: 'Roadside job ', x: 'Request ', g: 'Grievance ' }; if (nm[k]) add([key, nm[k] + id, '']); if (k === 'rn') add([key, 'Renewal', id]); if (k === 'cp') add(['c:' + id.split('.')[0], 'Customer page', 'calls, requests and claims']); if (k === 'dm') add(['du:' + id, 'Duplicate lead ' + D[+id].nid, '']); if (k === 'j') add(['j:' + id, 'Journey ' + jid(+id), '']);
+  linksOf(k === 'cl' || k === 'cp' || k === 'dm' ? 'none:' : key).forEach(add); GV.list.forEach(g => { if (k === 'cl' ? g.linkId === id : k === 's' ? g.linkId === id : false) add(['g:' + g.id, 'Grievance ' + g.id, g.rs.n.toLowerCase()]); }); if (k === 'cl') { DREG.concat(DOCS).forEach(d => { if (d.tag && d.tag.no === id) add([(d.lay ? 'd:' : 'dreg:') + d.id, 'Document ' + d.id, d.lay ? 'to classify' : DTYPE[d.ty].n]); }); }
+  if (k === 'cl' || k === 'dm') { const d = polD(key); const y = d && ptKey(d.src); if (y) add([y, 'Partner', d.src]); }
+  return L;
+}
+function recPage() {
+  const key = S.rk || '', R = key.startsWith('j:') ? recJ(+key.slice(2)) : recP(key), sec = PAGE_SEC.rec; if (!R) { $('#main').innerHTML = '<div class="crumb"><button class="back" data-back>← Back</button></div><p class="note">This record was not found.</p>'; return; }
+  const L = recLinks(key), w = R.wh;
+  $('#main').innerHTML = `<div class="crumb"><button class="back" data-back aria-label="Back">← Back${S.via ? ' to ' + esc(S.via) : ''}</button><span>${SEC_NAME[sec]} / Details submitted</span></div>
+  <div class="rvhead"><div><h1>${esc(R.h1)}</h1><p>${esc(R.sub)}</p></div><div class="rvtags"><span class="pill ${w.c}">${esc(w.t)}</span></div></div>
+  ${w.key ? `<div class="why rvwhy recnow"><span><b>Now:</b> ${esc(w.t)}${w.since ? ' for ' + dur(Date.now() - w.since) : ''}. ${esc(w.why || '')}${/[.?!]$/.test(w.why || '.') ? '' : '.'}</span><button class="btn sm pri" data-goto="${w.key}">${esc(w.btn)}</button></div>` : ''}
+  ${R.steps ? `<div class="card recst"><div class="card-b">${R.steps}</div></div>` : ''}
+  <div class="recg"><div class="col">${R.cards.join('')}</div>
+    <div class="col"><div class="card"><div class="card-h"><h3>Everything linked</h3></div><div class="card-b">${L.map(x => `<button class="trow" data-goto="${x[0]}"><span><b>${esc(x[1])}</b>${x[2] ? `<small>${esc(x[2])}</small>` : ''}</span><span class="v">›</span></button>`).join('') || '<p class="note" style="margin:0">Nothing else is linked.</p>'}</div></div>
+    <div class="card"><div class="card-h"><h3>Timeline</h3></div><div class="card-b"><div class="tl">${R.tl.sort((a, b) => a.t - b.t).map(x => `<div class="${x.c}">${esc(x.x)}<small>${x.d ? dfull(x.t) : dt(x.t)}</small></div>`).join('')}</div></div></div>
+    <p class="note" style="margin:0">Sample data. In the live system these fields come from the proposal in InsureMO.</p></div></div>`;
+}
+
+/* ---- connect the sample items, so that a number on one ticket is a real item in another section ---- */
+(function connect() {
+  const r = RNG(90210), usedJ = new Set(), usedS = new Set(), issued = j => !isNaN(PT[j * NS + NS - 1]);
+  // one policy number, one customer
+  const own = new Map(), uniq = (no, nm, set) => { let p = no; while (own.has(p) && own.get(p) !== nm) p = p.slice(0, 4) + (+p.slice(4) + 1); if (p !== no) set(p); own.set(p, nm); };
+  CUST.forEach(c => c.pols.forEach(p => own.set(p.no, c.name))); RN.list.forEach(x => uniq(x.pol, sperson(x.seed).name, v => { x.pol = v; })); SV.cases.forEach(c => { if (!own.has(c.pol)) own.set(c.pol, sperson(c.seed).name); }); CLM.list.forEach(c => uniq(c.pol, sperson(c.seed).name, v => { c.pol = v; }));
+  // duplicates: the first lead is a real lead of the same product, from another source, older and not used twice
+  D.forEach(d => {
+    if (d.kind === 'killed') return; if (d.j != null) d.src = jsrc(d.j);
+    let m = Math.min(N - 1, Math.max(0, +d.mid.slice(3) - 700000)), n = 0; while (m > 0 && JT[m] > d.t - 10 * MIN) m--;
+    for (; m > 0 && n < 4000; m--, n++) { if (usedJ.has(m) || PK[JP[m]] !== d.p || m === d.j) continue; const s = jsrc(m), diff = s !== d.src; if (d.kind === 'merged' ? CK[JC[m]] !== d.c : !diff) continue; if (d.state === 'killed_later' ? !issued(m) : d.state === 'won' || d.state === 'separate' ? issued(m) : false) continue; break; }
+    if (m <= 0 || n >= 4000) return; usedJ.add(m); d.mj = m; d.mid = jid(m); d.msrc = jsrc(m); if (d.kind === 'merged') d.src = d.msrc; else POVR[m] = Object.assign({}, person(d.j));
+  });
+  // grievances: the request, journey or claim they name now exists
+  const drop = new Set(), KIN = { any: c => c.type === 'end', endt: c => c.type === 'end', wrongdet: c => c.type === 'end' && ['name', 'contact', 'address', 'nominee', 'vehdet', 'member'].includes(c.it.k), refund: c => c.type === 'can', cancel: c => c.type === 'can' };
+  GV.list.forEach(g => {
+    if (g.src === 'day7' || g.fromReo || g.callTxt != null || /^GR/.test(g.linkId)) return; const lk = g.rs.link;
+    if (lk === 'sr') { const pool = (f, again) => SV.cases.filter(c => c.p === g.p && (again || !c.g7 && !usedS.has(c.id)) && f(c) && c.t < g.t - HR), L = [pool(KIN[g.rs.k]), pool(KIN.any), pool(KIN[g.rs.k], 1), pool(KIN.any, 1)].find(z => z.length) || [], op = L.filter(c => !c.closedAt || c.closedAt > g.t), c = (op.length ? op : L).sort((a, b) => b.t - a.t)[0]; if (c) { usedS.add(c.id); Object.assign(g, { linkId: c.id, pol: c.pol, seed: c.seed, c: c.c }); } else drop.add(g.id); }
+    if (lk === 'journey') { const want = g.rs.k === 'polnot', ok = j => PK[JP[j]] === g.p && !usedJ.has(j) && CK[JC[j]] === g.c && (want ? issued(j) && PT[j * NS + NS - 1] < g.t - 20 * MIN : !isNaN(PT[j * NS + SI.pay]) && PT[j * NS + SI.pay] < g.t - 20 * MIN); let j = -1;
+      const back = f => { for (let i = N - 1; i > 0; i--) if (f(i)) return i; return -1; }, any = i => PK[JP[i]] === g.p && !usedJ.has(i) && !isNaN(PT[i * NS + SI.pay]) && PT[i * NS + SI.pay] < g.t - 20 * MIN;
+      if (want) j = back(ok); else { const L = F.filter(y => ['rcpt', 'iss'].includes(ST[y.st].k) && any(y.j)), f = L.find(y => !issued(y.j) && ok(y.j)) || L.find(y => !issued(y.j)) || (g.closedAt ? L.find(y => ok(y.j)) || L[0] : null); j = f ? f.j : back(i => any(i) && !issued(i)); }
+      if (j <= 0) j = back(any); if (j > 0) g.c = CK[JC[j]]; else drop.add(g.id);
+      if (j > 0) { usedJ.add(j); g.linkId = jid(j); g.jn = j; g.pol = issued(j) ? npol(j) : pid(j); SPOVR[g.seed] = person(j); } }
+    if (lk === 'claim') { const hl = g.p === 'health', d0 = g.t - btw(r, 6, 24) * DAY, out = { claim_rej: ['Rejected', 'red'], claim_delay: ['Not settled yet', 'amber'], claim_short: ['Paid less than claimed', 'amber'], cashless: ['Cashless approval pending', 'amber'], survey: ['Survey not done', 'amber'] }[g.rs.k] || ['Open', 'amber'];
+      OLDCL.set(g.linkId, { p: g.p, c: g.c, pol: g.pol, seed: g.seed, t: g.rs.k === 'cashless' ? g.t - 6 * HR : d0, kind: hl ? (g.rs.k === 'cashless' ? 'Health · cashless' : 'Health · bills paid back') : 'Motor · own damage', st: out[0], cls: out[1], what: hl ? pick(r, ['Dengue, three days in hospital', 'Stomach infection, two days in hospital', 'Pneumonia, four days in hospital']) : pick(r, ['Hit a divider at night', 'Rear-ended at a signal', 'Side scraped while parking']), where: hl ? pick(r, ['Sunrise Multispeciality Hospital, Pune', 'Lakeview Hospital, Bengaluru', 'Greenfield Hospital, Nashik']) : pick(r, GARAGES)[0], amt: Math.round(btw(r, hl ? 28000 : g.p === 'bike' ? 4000 : 12000, hl ? 140000 : g.p === 'bike' ? 18000 : 60000) / 100) * 100, by: gDecided(g) || '', why: g.rs.k === 'claim_rej' ? (hl ? 'The illness existed before the policy. The customer disagrees' : 'The driving licence was not valid. The customer disagrees') : '' }); }
+  });
+  // the first day or two of the sample has no earlier request or payment to name: those few are left out
+  GV.list = GV.list.filter(g => !drop.has(g.id) || GV.list.some(y => y.fromReo === g.id));
+  // documents received against a claim: motor ones point to a claim in the list, health ones get a record
+  const mc = CLM.list.filter(c => c.p === 'car' && c.k === 'od' && !c.show); let mi = 0;
+  const doClaim = (d, hl, nm, stage) => { const tg = d.tag; if (!hl && mc.length) { const c = mc.find((y, i) => i >= mi && y.t < d.t) || mc[mi % mc.length]; mi++; tg.no = c.id; tg.pol = c.pol; d.name = sperson(c.seed).name; return; } if (OLDCL.has(tg.no)) return; const seed = 4e8 + +tg.no.slice(3), nn = String(nm || '').toLowerCase().replace(/(^|\s)\w/g, x => x.toUpperCase()), p = person(seed % 999983 + 500000); if (nn) SPOVR[seed] = Object.assign({}, p, { name: nn }); OLDCL.set(tg.no, { p: 'health', c: 'direct', pol: tg.pol, seed, t: d.t - btw(r, 1, 9) * DAY, kind: 'Health · bills paid back', st: 'Open', cls: 'blue', what: 'Hospital stay', where: d.d && d.d.hosp || '', stage }); };
+  DREG.forEach(d => { if (d.tag.on === 'claim' && d.tag.no) doClaim(d, /^NXH/.test(d.tag.pol), d.name, d.tag.stage); });
+  // the inbox: a document belongs to a request or journey of the right kind, and carries that customer's name
+  const KD = { elec: 'address', elec2: 'address', aad: 'contact', dl: 'contact', pan: 'name', rc: 'vehdet', prev: 'ncb', chq: 'can' };
+  DOCS.forEach(d => {
+    if (!d.tag || !d.tag.on) return; let nm = '', reg = '';
+    if (d.tag.on === 'claim') return doClaim(d, true, d.d.name, d.tag.stage);
+    if (d.lay === 'rc' && d.tag.on === 'proposal') { let j = N - 1; for (; j > 0; j--) if (PK[JP[j]] !== 'health' && !usedJ.has(j) && JT[j] < d.t && !isNaN(PT[j * NS + SI.qq]) && !issued(j) && (z => z && z.cat === 'pend')(stuckAt(j))) break; if (j > 0) { usedJ.add(j); d.link = ['Purchase journey', jid(j)]; d.tag.req = jid(j); d.tag.no = pid(j); d.j = j; nm = person(j).name; reg = person(j).reg; } }
+    else { const want = KD[d.lay], L = SV.cases.filter(c => !usedS.has(c.id) && c.t < d.t && (want === 'can' ? c.type === 'can' && c.refund : c.type === 'end' && c.it.k === want)), c = L.filter(y => y.open).concat(L)[0]; if (c) { usedS.add(c.id); d.link = ['Service request', c.id]; Object.assign(d.tag, { on: 'policy', no: c.pol, req: c.id, stage: c.type === 'end' ? `Endorsement · ${c.it.n.toLowerCase()}` : 'Cancellation · refund bank details' }); nm = sperson(c.seed).name; reg = sperson(c.seed).reg; } }
+    if (nm) { d.d.name = nm.toUpperCase(); if (d.d.holder) d.d.holder = d.d.name; if (reg && d.d.regno) d.d.regno = reg; }
+  });
+  // a roadside accident and its claim are the same customer and the same day
+  const od = CLM.list.filter(c => c.k === 'od' && !c.show); let oi = 0;
+  RSA.list.forEach(x => { if (x.w !== 'crash') return; if (x.st !== 'done') { const c = CLM.list.find(y => y.id === x.clm); x.clm = c && T0 - c.t < 3 * HR ? c.id : cFromJob(x); if (c && x.clm === c.id) { x.seed = c.seed; x.p = c.p; x.c = c.c; } return; } const c = od[oi]; oi += 3; if (!c) { x.clm = null; return; } const mv = c.t - 35 * MIN - x.t; x.t += mv; if (x.arr) x.arr += mv; x.ev.forEach(e => { e.t += mv; }); Object.assign(x, { clm: c.id, seed: c.seed, p: c.p, c: c.c }); });
+  GV.list.forEach(g => { if (g.src === 'day7' || g.jn || SV.cases.some(c => c.id === g.linkId)) return; uniq(g.pol, sperson(g.seed).name, v => { if (g.linkId === g.pol) g.linkId = v; g.pol = v; const o = OLDCL.get(g.linkId); if (o) o.pol = v; }); }); D.forEach(d => { if (d.kind === 'killed') uniq(d.mid, person(d.seed % 99991 + 3).name, v => { d.mid = v; }); });
+  RSA.list.sort((a, b) => b.t - a.t); GS.idx = null; GS.nb = null; POLK = null;
+})();
+document.addEventListener('click', ev => {
+  const c = s => ev.target.closest(s); let x;
+  if ((x = c('[data-goto]'))) return goKey(x.dataset.goto);
+  if ((x = c('[data-hshow]'))) { HSEEN[x.dataset.hshow] = Date.now(); const y = window.scrollY; render(); window.scrollTo({ top: y }); return toast('Health answers shown. Your name and the time are kept.'); }
+});
 
 
 /* ============ start ============ */
